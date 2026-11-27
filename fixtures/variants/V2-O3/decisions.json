@@ -1,0 +1,27 @@
+[
+  {
+    "id": "DEC-1",
+    "rule": "ITEM_ALIAS",
+    "subject": "L-1017",
+    "outcomes": [
+      {
+        "role": "loans",
+        "ordinal": 17,
+        "outcome": "accept-open",
+        "itemCode": "T-023"
+      }
+    ],
+    "citations": [
+      {
+        "kind": "report-line",
+        "line": 17
+      },
+      {
+        "kind": "catalogue-row",
+        "ordinal": 7
+      }
+    ],
+    "rationale": "Intentional incorrect alias selection.",
+    "replacesBase": "DEC-1"
+  }
+]

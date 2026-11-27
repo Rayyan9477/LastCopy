@@ -1,0 +1,33 @@
+{
+  "source": "LOANS.DBF",
+  "profile": "profile-a",
+  "fixture": "N2b",
+  "coverage": {
+    "declaredRows": 22,
+    "observedRows": 24,
+    "unreadTailBytes": 0,
+    "beyondDeclared": 2,
+    "missingRows": 0,
+    "eofMarker": "present"
+  },
+  "changes": {
+    "declaredRows": 22,
+    "eofMarkerAt": 1481
+  },
+  "diagnostics": [
+    {
+      "code": "HEADER_COUNT_MISMATCH",
+      "start": 4
+    },
+    {
+      "code": "ROW_BEYOND_DECLARED_COUNT",
+      "start": 1379,
+      "ordinal": 23
+    },
+    {
+      "code": "ROW_BEYOND_DECLARED_COUNT",
+      "start": 1430,
+      "ordinal": 24
+    }
+  ]
+}

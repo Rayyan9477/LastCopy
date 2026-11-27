@@ -1,0 +1,25 @@
+{
+  "source": "LOANS.DBF",
+  "profile": "profile-a",
+  "fixture": "N8a",
+  "coverage": {
+    "declaredRows": 24,
+    "observedRows": 24,
+    "unreadTailBytes": 0,
+    "beyondDeclared": 0,
+    "missingRows": 0,
+    "eofMarker": "present"
+  },
+  "changes": {
+    "fieldTypes": {
+      "DATEOUT": "T"
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "UNSUPPORTED_FIELD_TYPE",
+      "start": 139,
+      "field": "DATEOUT"
+    }
+  ]
+}

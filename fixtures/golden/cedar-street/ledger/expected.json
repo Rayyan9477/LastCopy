@@ -1,0 +1,273 @@
+{
+  "branch": "MAIN",
+  "controlDate": "2026-04-18",
+  "cutoverDate": "2026-04-18",
+  "physicalLoans": 24,
+  "physicalCatalogue": 32,
+  "report": {
+    "level": "row-keyed",
+    "total": 18,
+    "lineCount": 18,
+    "independence": "parser-independent"
+  },
+  "before": {
+    "loanDispositions": {
+      "R01": "accepted-open",
+      "R02": "accepted-open",
+      "R03": "accepted-open",
+      "R04": "accepted-open",
+      "R05": "accepted-open",
+      "R06": "accepted-open",
+      "R07": "accepted-open",
+      "R08": "accepted-open",
+      "R09": "accepted-open",
+      "R10": "accepted-open",
+      "R11": "accepted-open",
+      "R12": "accepted-open",
+      "R13": "accepted-open",
+      "R14": "accepted-open",
+      "R15": "accepted-open",
+      "R16": "accepted-open",
+      "R17": "held",
+      "R18": "held",
+      "R19": "held",
+      "R20": "held",
+      "R21": "held",
+      "R22": "historical",
+      "R23": "historical",
+      "R24": "historical"
+    },
+    "catalogueDispositions": {
+      "accepted": [
+        "T-001",
+        "T-002",
+        "T-003",
+        "T-004",
+        "T-005",
+        "T-006",
+        "T-007",
+        "T-008",
+        "T-009",
+        "T-010",
+        "T-011",
+        "T-012",
+        "T-013",
+        "T-014",
+        "T-015",
+        "T-016",
+        "T-017",
+        "T-018",
+        "T-019",
+        "T-020",
+        "T-021",
+        "T-022",
+        "T-023",
+        "T-024",
+        "T-025",
+        "T-026",
+        "T-027",
+        "T-028",
+        "T-029",
+        "T-030"
+      ],
+      "excluded": [],
+      "held": [
+        "T-098",
+        "T-099"
+      ]
+    },
+    "loanCounts": {
+      "acceptedOpen": 16,
+      "historical": 3,
+      "excluded": 0,
+      "held": 5
+    },
+    "catalogueCounts": {
+      "accepted": 30,
+      "excluded": 0,
+      "held": 2
+    },
+    "comparison": {
+      "state": "discrepant",
+      "accepted": 16,
+      "pending": [
+        "L-1017",
+        "L-1018"
+      ],
+      "possibleRange": [
+        16,
+        20
+      ]
+    },
+    "label": "Reviewed with holds",
+    "issues": [
+      [
+        "ITEM_ALIAS",
+        "L-1017",
+        "OPEN"
+      ],
+      [
+        "DUPLICATE_LOAN_ID",
+        "L-1018",
+        "OPEN"
+      ],
+      [
+        "ORPHAN_LOAN",
+        "L-1020",
+        "OPEN"
+      ],
+      [
+        "DELETED_ROW",
+        "L-1021",
+        "OPEN"
+      ],
+      [
+        "DELETED_ROW",
+        "T-098",
+        "OPEN"
+      ],
+      [
+        "DELETED_ROW",
+        "T-099",
+        "OPEN"
+      ]
+    ]
+  },
+  "after": {
+    "loanDispositions": {
+      "R01": "accepted-open",
+      "R02": "accepted-open",
+      "R03": "accepted-open",
+      "R04": "accepted-open",
+      "R05": "accepted-open",
+      "R06": "accepted-open",
+      "R07": "accepted-open",
+      "R08": "accepted-open",
+      "R09": "accepted-open",
+      "R10": "accepted-open",
+      "R11": "accepted-open",
+      "R12": "accepted-open",
+      "R13": "accepted-open",
+      "R14": "accepted-open",
+      "R15": "accepted-open",
+      "R16": "accepted-open",
+      "R17": "accepted-open",
+      "R18": "accepted-open",
+      "R19": "excluded",
+      "R20": "held",
+      "R21": "excluded",
+      "R22": "historical",
+      "R23": "historical",
+      "R24": "historical"
+    },
+    "catalogueDispositions": {
+      "accepted": [
+        "T-001",
+        "T-002",
+        "T-003",
+        "T-004",
+        "T-005",
+        "T-006",
+        "T-007",
+        "T-008",
+        "T-009",
+        "T-010",
+        "T-011",
+        "T-012",
+        "T-013",
+        "T-014",
+        "T-015",
+        "T-016",
+        "T-017",
+        "T-018",
+        "T-019",
+        "T-020",
+        "T-021",
+        "T-022",
+        "T-023",
+        "T-024",
+        "T-025",
+        "T-026",
+        "T-027",
+        "T-028",
+        "T-029",
+        "T-030"
+      ],
+      "excluded": [
+        "T-098"
+      ],
+      "held": [
+        "T-099"
+      ]
+    },
+    "loanCounts": {
+      "acceptedOpen": 18,
+      "historical": 3,
+      "excluded": 2,
+      "held": 1
+    },
+    "catalogueCounts": {
+      "accepted": 30,
+      "excluded": 1,
+      "held": 1
+    },
+    "comparison": {
+      "state": "matched",
+      "accepted": 18,
+      "pending": [],
+      "possibleRange": [
+        18,
+        19
+      ],
+      "explainedDifferences": 0
+    },
+    "label": "Reviewed with holds",
+    "issues": [
+      [
+        "ITEM_ALIAS",
+        "L-1017",
+        "RESOLVED"
+      ],
+      [
+        "DUPLICATE_LOAN_ID",
+        "L-1018",
+        "RESOLVED"
+      ],
+      [
+        "ORPHAN_LOAN",
+        "L-1020",
+        "HELD"
+      ],
+      [
+        "DELETED_ROW",
+        "L-1021",
+        "RESOLVED"
+      ],
+      [
+        "DELETED_ROW",
+        "T-098",
+        "RESOLVED"
+      ],
+      [
+        "DELETED_ROW",
+        "T-099",
+        "HELD"
+      ]
+    ],
+    "verificationSheet": {
+      "profileA": {
+        "required": [
+          "R20/T-099",
+          "R12"
+        ],
+        "drawn": 2
+      },
+      "profileB": {
+        "required": [
+          "R20/T-099"
+        ],
+        "drawn": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "source": "LOANS.DBF",
+  "profile": "profile-b",
+  "fixture": "N2c",
+  "coverage": {
+    "declaredRows": 24,
+    "observedRows": 0,
+    "unreadTailBytes": 1392,
+    "beyondDeclared": 0,
+    "missingRows": 24,
+    "eofMarker": "absent"
+  },
+  "changes": {
+    "recordLength": 59
+  },
+  "diagnostics": [
+    {
+      "code": "HEADER_INVALID",
+      "start": 10
+    }
+  ]
+}

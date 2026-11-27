@@ -1,0 +1,29 @@
+{
+  "source": "LOANS.DBF",
+  "profile": "profile-b",
+  "fixture": "N4a",
+  "coverage": {
+    "declaredRows": 24,
+    "observedRows": 24,
+    "unreadTailBytes": 0,
+    "beyondDeclared": 0,
+    "missingRows": 0,
+    "eofMarker": "absent"
+  },
+  "changes": {
+    "memoPairing": "inconsistent",
+    "invalidPointerOrdinal": 20
+  },
+  "diagnostics": [
+    {
+      "code": "MEMO_POINTER_OUT_OF_RANGE",
+      "start": 1771,
+      "ordinal": 20,
+      "field": "NOTES"
+    },
+    {
+      "code": "EOF_MARKER_ABSENT",
+      "start": 2008
+    }
+  ]
+}

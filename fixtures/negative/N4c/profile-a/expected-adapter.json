@@ -1,0 +1,25 @@
+{
+  "source": "LOANS.DBF",
+  "profile": "profile-a",
+  "fixture": "N4c",
+  "coverage": {
+    "declaredRows": 24,
+    "observedRows": 24,
+    "unreadTailBytes": 0,
+    "beyondDeclared": 0,
+    "missingRows": 0,
+    "eofMarker": "present"
+  },
+  "changes": {
+    "memoPairing": "inconsistent",
+    "affectedOrdinal": 7
+  },
+  "diagnostics": [
+    {
+      "code": "MEMO_TERMINATOR_ABSENT",
+      "start": 604,
+      "ordinal": 7,
+      "field": "NOTES"
+    }
+  ]
+}

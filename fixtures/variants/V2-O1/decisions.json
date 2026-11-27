@@ -1,0 +1,27 @@
+[
+  {
+    "id": "DEC-2",
+    "rule": "DUPLICATE_LOAN_ID",
+    "subject": "L-1018",
+    "outcomes": [
+      {
+        "role": "loans",
+        "ordinal": 18,
+        "outcome": "exclude"
+      },
+      {
+        "role": "loans",
+        "ordinal": 19,
+        "outcome": "accept-open"
+      }
+    ],
+    "citations": [
+      {
+        "kind": "report-line",
+        "line": 18
+      }
+    ],
+    "rationale": "Intentional incorrect duplicate selection for the offsetting-error fixture.",
+    "replacesBase": "DEC-2"
+  }
+]

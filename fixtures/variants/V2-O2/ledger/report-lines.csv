@@ -1,0 +1,19 @@
+line,loanId,itemCode,description,borrowerRef,issueDate
+1,L-1001,T-001,Claw hammer,M-0001,2026-01-01
+2,L-1002,T-002,Tape measure,M-0002,2026-01-01
+3,L-1003,T-003,Combination square,M-0003,2026-02-02
+4,L-1004,T-004,Adjustable spanner,M-0004,2026-03-03
+5,L-1005,T-005,Socket wrench set,M-0005,2026-04-04
+6,L-1006,T-006,Hand plane,M-0006,2026-02-02
+7,L-1007,T-008,Cable reel,M-0007,2026-03-03
+8,L-1008,T-009,Garden fork,M-0008,2026-04-04
+9,L-1009,T-010,Spade,M-0009,2026-03-03
+10,L-1010,T-011,Long spirit level,M-0010,2026-04-04
+11,L-1011,T-013,Folding workbench,M-0011,2026-03-03
+12,L-1012,T-014,Søren's bench vise,M-0012,2026-04-04
+13,L-1013,T-015,Pruning saw,M-0013,2026-04-04
+14,L-1014,T-016,Bolt cutters,M-0014,2026-04-04
+15,L-1015,T-017,Staple gun,M-0015,2026-04-04
+16,L-1016,T-018,Pipe wrench,M-0016,2026-04-05
+17,L-1017,T-007,Cordless drill 18V,M-0017,2026-04-04
+18,L-1018,T-012,Orbital sander,M-0018,2026-04-04

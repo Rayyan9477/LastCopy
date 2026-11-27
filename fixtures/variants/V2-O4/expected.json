@@ -1,0 +1,26 @@
+{
+  "base": "golden.after",
+  "comparison": {
+    "level": "row-keyed",
+    "state": "discrepant",
+    "report": 18,
+    "accepted": 18
+  },
+  "loanDispositionChanges": {
+    "R16": "excluded",
+    "R21": "accepted-open"
+  },
+  "issuesAdded": [
+    [
+      "REPORT_LINE_UNMATCHED",
+      "L-1016",
+      "OPEN"
+    ],
+    [
+      "NOT_ON_REPORT",
+      "L-1021",
+      "OPEN"
+    ]
+  ],
+  "label": "Reviewed with holds"
+}

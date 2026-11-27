@@ -1,0 +1,18 @@
+{
+  "source": "LOANS.DBF",
+  "profile": "profile-a",
+  "fixture": "N5",
+  "coverage": {
+    "declaredRows": 24,
+    "observedRows": 24,
+    "unreadTailBytes": 0,
+    "beyondDeclared": 0,
+    "missingRows": 0,
+    "eofMarker": "present"
+  },
+  "changes": {
+    "deletedOrdinal": 10,
+    "deletionByte": 42
+  },
+  "diagnostics": []
+}

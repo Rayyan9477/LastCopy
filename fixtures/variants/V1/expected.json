@@ -1,0 +1,41 @@
+{
+  "base": "golden",
+  "report": {
+    "level": "aggregate",
+    "total": 18,
+    "lineCount": 0
+  },
+  "before": {
+    "comparison": {
+      "state": "discrepant",
+      "accepted": 16
+    },
+    "issuesAdded": [
+      [
+        "AGGREGATE_MISMATCH",
+        "report",
+        "OPEN"
+      ]
+    ]
+  },
+  "after": {
+    "comparison": {
+      "state": "matched",
+      "accepted": 18,
+      "possibleRange": [
+        18,
+        19
+      ]
+    },
+    "issuesRetired": [
+      [
+        "AGGREGATE_MISMATCH",
+        "report"
+      ]
+    ],
+    "label": "Reviewed with holds"
+  },
+  "withV6a": {
+    "label": "Reviewed, aggregate only"
+  }
+}

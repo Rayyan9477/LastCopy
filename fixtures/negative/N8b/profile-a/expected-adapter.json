@@ -1,0 +1,22 @@
+{
+  "source": "LOANS.DBF",
+  "profile": "profile-a",
+  "fixture": "N8b",
+  "coverage": {
+    "declaredRows": 24,
+    "observedRows": 0,
+    "unreadTailBytes": 1225,
+    "beyondDeclared": 0,
+    "missingRows": 24,
+    "eofMarker": "absent"
+  },
+  "changes": {
+    "version": 139
+  },
+  "diagnostics": [
+    {
+      "code": "UNSUPPORTED_VERSION",
+      "start": 0
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "base": "golden.after",
+  "caseScope": {
+    "branch": "MAIN"
+  },
+  "reportScope": {
+    "branch": "ANNEX"
+  },
+  "comparison": {
+    "state": "incomparable",
+    "report": 18
+  },
+  "issuesAdded": [
+    [
+      "SCOPE_INCOMPARABLE",
+      "report",
+      "OPEN"
+    ]
+  ],
+  "label": "Source-only"
+}

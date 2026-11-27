@@ -1,0 +1,54 @@
+{
+  "base": "golden.after",
+  "decisionStatus": {
+    "carried": [
+      "DEC-1",
+      "DEC-3a",
+      "DEC-3b",
+      "DEC-4",
+      "P1"
+    ],
+    "stale": [
+      "DEC-2"
+    ]
+  },
+  "afterReacceptingR18": {
+    "comparison": {
+      "state": "discrepant",
+      "report": 18,
+      "accepted": 18
+    },
+    "issuesAdded": [
+      [
+        "ATTRIBUTE_MISMATCH",
+        "L-1018",
+        "OPEN"
+      ]
+    ],
+    "matchedAttributeDiff": {
+      "field": "issueDate",
+      "report": "2026-04-09",
+      "source": "2026-04-10"
+    },
+    "label": "Reviewed with holds"
+  },
+  "beforeReacceptance": {
+    "comparison": {
+      "state": "discrepant",
+      "report": 18,
+      "accepted": 17,
+      "pending": [
+        "L-1018"
+      ],
+      "possibleRange": [
+        17,
+        19
+      ]
+    },
+    "loanDispositionChanges": {
+      "R18": "held",
+      "R19": "held"
+    },
+    "label": "Reviewed with holds"
+  }
+}

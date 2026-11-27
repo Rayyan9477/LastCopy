@@ -1,0 +1,13 @@
+{
+  "base": "V1",
+  "withoutPairingConfirmation": {
+    "issue": "MEMO_PAIRING_UNVERIFIED",
+    "decisionId": "DEC-2"
+  },
+  "afterPairingConfirmation": {
+    "pairing": "confirmed",
+    "limits": [
+      "Pairing was confirmed by the operator."
+    ]
+  }
+}

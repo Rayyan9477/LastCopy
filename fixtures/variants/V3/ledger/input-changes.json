@@ -1,0 +1,27 @@
+{
+  "headerDate": "2026-05-02",
+  "replaceLoans": [
+    {
+      "ordinal": 3,
+      "returnDate": "2026-04-28",
+      "profileAReturnState": "value",
+      "profileBReturnState": "value"
+    }
+  ],
+  "appendLoans": [
+    {
+      "ordinal": 25,
+      "loanId": "L-1025",
+      "itemCode": "T-024",
+      "borrowerRef": "M-0025",
+      "issueDate": "2026-04-25",
+      "returnDate": "",
+      "profileAReturnState": "blank",
+      "profileBReturnState": "null",
+      "deleted": false,
+      "branch": "MAIN",
+      "note": "",
+      "reportLine": ""
+    }
+  ]
+}

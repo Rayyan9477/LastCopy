@@ -1,0 +1,61 @@
+# Build log
+
+## 2026-11-25 · LC-01 corpus fallback
+
+**Tools:** Codex desktop shell and AGY CLI. **Spec:** `lc-01-corpus` pending actual Kiro access. The user authorized local execution and deferred Git initialization. LC-01 B–E proceeded under the documented Kiro-unavailable fallback. Kiro authorship, spec-before-code ordering and Git commit ordering remain unverified. No application parser exists.
+
+**Codex changes:** drafted the Cedar Street and ten variant ledgers, authored the adapter and negative expectations from the plan and byte arithmetic, wrote fixture and independent verification tools, generated the binary corpus and control reports, and ran a dependency spike. Catalogue descriptions and categories absent from FIXTURES.md were filled with original fictional values. The writer normalizes fixed header dates and the intended code-page flag, and enables the Visual FoxPro memo table flag when producing an FPT companion. Empty memos use an empty pointer. N7 keeps populated date bytes under a set null bit to make flag precedence testable.
+
+**AGY CLI:** three sanitized consultations in empty scratch directories. Fixture review identified the control/cutover membership and null-oracle risks. Focused memo review confirmed the one-field DBT mutation and wrong-but-valid pairing checks. Readiness review deemed the candidate ready for human corpus review, with the Kiro, app parser and two-date contract limits below. Raw briefs and responses are in `references/agy/2026-11-25-lc01-*.md`. AGY did not open project files or write code in this session.
+
+| Check | Result |
+|---|---|
+| Ledger | Passed 24 loan rows, 32 catalogue rows, 18 report lines, two possible ranges, ten variants and exact V2-O2 memberships. |
+| Independent reader | Passed 7 golden and changed DBF inputs, checking active and deleted rows, typed values and memo text. Raw verification separately checked nullable fields. |
+| Structure | Passed all golden fields, 26 negative inputs, and V5's exact DATEOUT-only changes for both profiles. |
+| Clean rebuild | Reproduced all 70 generated files byte-for-byte. |
+| Answer key | 69 files in `fixtures/ANSWER-KEY.sha256`. Draft inventory sha256 `7581a3a4bfcd4392d61fec951aecfeedd2ceb8d84ca5e4022cbf255ca6352f2d`. Awaiting user sign-off. |
+| Report | Poppler and PDF.js 6.5.438 both extracted the main report. The PDF.js spike checked the exact 18 lines, branch/date, total and absence of document JavaScript. |
+| DBF candidate | loaders.gl 4.5.5 returned zero rows for both golden loan DBFs on the Node-hosted API spike. It cannot satisfy the raw-lineage and sidecar contracts. |
+| Open | Kiro access, authoring and hook execution. Full capability source matrix, production adapter comparison and browser wiring. LC-02 remains gated. |
+
+Commands from the project root after installing `tools/fixtures/requirements.txt` into `.venv`:
+
+```powershell
+& .\.venv\Scripts\python.exe tools/fixtures/run.py verify
+& .\.venv\Scripts\python.exe tools/fixtures/run.py reproduce
+```
+
+## 2026-11-26 · LC-01 answer-key approval
+
+The user selected “Approve this answer key” for the 69-file inventory. Verified SHA-256: `7581a3a4bfcd4392d61fec951aecfeedd2ceb8d84ca5e4022cbf255ca6352f2d`. This approval was recorded before any application parser files existed. The inventory itself is unchanged. Kiro and Git are deferred by the user.
+
+## 2026-11-26 · LC-02 intake and LC-03 mapping foundations
+
+Codex implemented the bounded header and field adapters, evidence locators and worker host. AGY CLI generated the initial DBT/FPT memo reader and ran separate reviews of the worker contract and exact source. Codex corrected FPT payload offsets, actual versus expected companion kind, and high-bit memo pointer diagnostics. The AGY results are recorded under references/agy. The source code and test commands ran without Git or Kiro per the user's decision.
+
+The 30 golden and negative adapter checks, 300 seeded coverage cases, worker tests, OEM reference and decoding vectors passed. The actual Chrome worker cancelled after the first 1 MiB slice and retried successfully on both profiles with the approved input hashes. Firefox exited at browser startup. The narrower 100,000-row benchmark and 350,000 field cap are documented in performance.md.
+
+Codex started LC-03 with schema-bound mapping, explicit return conventions, code-page handling and the date-policy comparison. V2-O2 selects R16 and R22 as membership-sensitive despite zero invalid dates under either policy. Report intake and mapping UI remain open.
+
+## 2026-11-26 · LC-03 report intake and mapping UI
+
+Codex implemented the React/Vite source, mapping and report screens, browser-local PDF/scan reading, source-located keyed and proposed evidence, schema-bound mapping reuse and immutable preparation input. AGY CLI drafted the printed template parser and reviewed the exact setup sources. The reviewed findings and dispositions are under references/agy. Kiro and Git stayed deferred.
+
+Typecheck and all 65 tests passed. Production build passed with a Vite size notice for the lazy PDF.js chunk. Chrome prepared the Cedar Street PDF case with 19 confirmed values, preserved ANNEX as a mismatch, keyed and confirmed a total on a rasterized Cedar Street scan, and preserved a separate local catalogue selection after demo reset. Chrome produced no console errors in the final journey and no horizontal overflow at 390 px. See gates/lc-03.md.
+
+## 2026-11-27 · LC-04 reconciliation and review
+
+**Tools:** Codex desktop, AGY CLI, Playwright with Chrome. **Task:** LC-04, planned spec lc-04-reconcile. The Kiro spec and IDE property run are deferred under the user's current instruction.
+
+AGY completed the contract freeze before LC-04 application code, supplied a pure comparator draft, and independently reviewed the implemented domain. The three conversations and review dispositions are recorded in references/agy. Codex implemented the control-date and cutover registers, immutable decision events with scoped dependency fingerprints, review actions, evidence entry, and deterministic sampling. The review UI shows both counts, matched lines, held rows, source bytes, the decision preview, and stale evidence changes.
+
+Cedar Street reached 16 → 17 → 18 accepted in Chrome. All 18 printed rows matched. L-1020 and T-099 retained explicit holds with a shelf-check next action. The UI also exercised the V6 evidence outcomes. Vitest passed all 83 tests, including 18 LC-04 cases and 48 seeded dependency checks within the property test. Typecheck and production build passed. The independent fixture verification matched the 69 approved hashes and reproduced all 70 generated inputs byte-for-byte. See [the gate and screenshot](gates/lc-04.md).
+
+## 2026-11-27 · LC-05 persistence, release and verification
+
+**Tools:** Codex desktop, AGY CLI, Playwright Chromium on Windows and Firefox on Ubuntu/WSL. **Planned spec:** lc-05-release. Kiro and Git stayed deferred.
+
+AGY reviewed the persistence contract and later audited the implementation. Codex addressed lock release on conflicts, serialized deletion, storage-head isolation, portable case lineage and unique evidence-backed report explanations. Code is in src/persistence, src/export, src/verify and the release and verify UI. Exact dependencies fflate 0.8.3 and Playwright 1.65.1 are pinned. The build fingerprint binds local source, dependency-lock and bundled fixture bytes.
+
+Typecheck, 91 tests and Vite build passed. Chromium 159 closed a tab with a pending IndexedDB write, recovered the last complete revision, and exercised read-only contention and quota fallback. The generated print artifacts passed A4 and Letter page checks. Chromium and Firefox each saved or reopened the Cedar Street case, verified the matching release and reproduced the business digest twice with L-1020 held. Both engines recorded zero post-load HTTP and WebSocket requests in the app journey. Approved fixtures were unchanged. See the [LC-05 gate](gates/lc-05.md).

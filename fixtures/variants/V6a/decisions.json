@@ -1,0 +1,54 @@
+[
+  {
+    "id": "EV-1",
+    "kind": "shelf-check",
+    "subject": "T-099",
+    "result": "present",
+    "checkedOn": "2026-04-20",
+    "actorLabel": "Cedar Street custodian",
+    "independence": "system-independent"
+  },
+  {
+    "id": "DEC-6a",
+    "subject": {
+      "role": "loans",
+      "ordinal": 20
+    },
+    "outcomes": [
+      {
+        "role": "loans",
+        "ordinal": 20,
+        "outcome": "accept-historical"
+      }
+    ],
+    "supersedes": "DEC-3a",
+    "returnState": "closed-by-evidence",
+    "citations": [
+      {
+        "kind": "evidence",
+        "evidenceId": "EV-1"
+      }
+    ]
+  },
+  {
+    "id": "DEC-6b",
+    "subject": {
+      "role": "catalogue",
+      "ordinal": 32
+    },
+    "outcomes": [
+      {
+        "role": "catalogue",
+        "ordinal": 32,
+        "outcome": "accept-open"
+      }
+    ],
+    "supersedes": "DEC-3b",
+    "citations": [
+      {
+        "kind": "evidence",
+        "evidenceId": "EV-1"
+      }
+    ]
+  }
+]

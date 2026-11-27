@@ -1,0 +1,36 @@
+[
+  {
+    "id": "PAIR-1",
+    "kind": "pairing-confirmation",
+    "role": "loans-memo",
+    "citation": {
+      "kind": "memo",
+      "loanOrdinal": 7,
+      "field": "NOTES"
+    }
+  },
+  {
+    "id": "DEC-1",
+    "replacesBase": "DEC-1",
+    "citations": [
+      {
+        "kind": "catalogue-row",
+        "ordinal": 7
+      }
+    ],
+    "rationale": "Normalized catalogue match T-007."
+  },
+  {
+    "id": "DEC-2",
+    "replacesBase": "DEC-2",
+    "citations": [
+      {
+        "kind": "memo",
+        "loanOrdinal": 19,
+        "field": "NOTES",
+        "pairingConfirmation": "PAIR-1"
+      }
+    ],
+    "rationale": "R19 identifies its replacement entry."
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "loanDispositionChanges": {
+    "R22": "held",
+    "R23": "held",
+    "R24": "accepted-open"
+  },
+  "issues": [
+    [
+      "VALUE_UNKNOWN",
+      "L-1022"
+    ],
+    [
+      "VALUE_UNKNOWN",
+      "L-1023"
+    ],
+    [
+      "NOT_ON_REPORT",
+      "L-1024"
+    ]
+  ]
+}

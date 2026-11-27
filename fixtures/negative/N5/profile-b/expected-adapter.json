@@ -1,0 +1,23 @@
+{
+  "source": "LOANS.DBF",
+  "profile": "profile-b",
+  "fixture": "N5",
+  "coverage": {
+    "declaredRows": 24,
+    "observedRows": 24,
+    "unreadTailBytes": 0,
+    "beyondDeclared": 0,
+    "missingRows": 0,
+    "eofMarker": "absent"
+  },
+  "changes": {
+    "deletedOrdinal": 10,
+    "deletionByte": 42
+  },
+  "diagnostics": [
+    {
+      "code": "EOF_MARKER_ABSENT",
+      "start": 2008
+    }
+  ]
+}

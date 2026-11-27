@@ -1,0 +1,25 @@
+ordinal,loanId,itemCode,borrowerRef,issueDate,returnDate,profileAReturnState,profileBReturnState,branch,deleted,note,reportLine
+1,L-1001,T-001,M-0001,2026-03-28,,blank,null,MAIN,false,,1
+2,L-1002,T-002,M-0002,2026-03-30,,blank,null,MAIN,false,,2
+3,L-1003,T-003,M-0003,2026-04-01,,blank,null,MAIN,false,,3
+4,L-1004,T-004,M-0004,2026-04-02,,blank,null,MAIN,false,,4
+5,L-1005,T-005,M-0005,2026-04-11,,blank,null,MAIN,false,,5
+6,L-1006,T-006,M-0006,2026-04-04,,blank,null,MAIN,false,,6
+7,L-1007,T-008,M-0007,2026-04-04,,blank,null,MAIN,false,Battery charger lent with drill.,7
+8,L-1008,T-009,M-0008,2026-04-06,,blank,null,MAIN,false,,8
+9,L-1009,T-010,M-0009,2026-04-07,,blank,null,MAIN,false,,9
+10,L-1010,T-011,M-0010,2026-04-08,,blank,null,MAIN,false,,10
+11,L-1011,T-013,M-0011,2026-04-10,,blank,null,MAIN,false,,11
+12,L-1012,T-014,M-0012,2026-04-11,,blank,null,MAIN,false,,12
+13,L-1013,T-015,M-0013,2026-04-13,,blank,null,MAIN,false,,13
+14,L-1014,T-016,M-0014,2026-04-14,,blank,null,MAIN,false,,14
+15,L-1015,T-017,M-0015,2026-04-15,,blank,null,MAIN,false,,15
+16,L-1016,T-018,M-0016,2026-04-16,,blank,null,MAIN,false,,16
+17,L-1017,T7,M-0017,2026-04-17,,blank,null,MAIN,false,,17
+18,L-1018,T-012,M-0018,2026-04-09,,blank,null,MAIN,false,,18
+19,L-1018,T-021,M-0019,2026-03-02,,blank,null,MAIN,false,Keyed twice; replaced by entry of 09/04.,
+20,L-1020,T-099,M-0020,2026-03-14,,blank,null,MAIN,false,Member moved away. Tool not seen since March.,
+21,L-1021,T-005,M-0021,2026-04-11,,blank,null,MAIN,true,,
+22,L-1022,T-019,M-0022,2026-03-20,2026-04-03,value,value,MAIN,false,,
+23,L-1023,T-020,M-0023,2026-03-25,2026-04-10,value,value,MAIN,false,,
+24,L-1024,T-022,M-0024,2026-04-01,2026-04-15,value,value,MAIN,false,,

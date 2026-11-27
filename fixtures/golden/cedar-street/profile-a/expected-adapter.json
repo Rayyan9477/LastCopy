@@ -1,0 +1,2844 @@
+{
+  "profileId": "A-dbase3",
+  "rangeConvention": "zero-based start plus byte length",
+  "sources": {
+    "TOOLS.DBF": {
+      "version": 131,
+      "lastUpdate": "2026-04-18",
+      "headerLength": 193,
+      "recordLength": 63,
+      "codePageMark": 0,
+      "memoTableFlag": 0,
+      "fields": [
+        {
+          "name": "TOOLNO",
+          "type": "C",
+          "length": 6,
+          "offset": 1,
+          "flags": 0
+        },
+        {
+          "name": "DESCR",
+          "type": "C",
+          "length": 30,
+          "offset": 7,
+          "flags": 0
+        },
+        {
+          "name": "CATEGORY",
+          "type": "C",
+          "length": 12,
+          "offset": 37,
+          "flags": 0
+        },
+        {
+          "name": "BRANCH",
+          "type": "C",
+          "length": 4,
+          "offset": 49,
+          "flags": 0
+        },
+        {
+          "name": "CONDITION",
+          "type": "M",
+          "length": 10,
+          "offset": 53,
+          "flags": 0
+        }
+      ],
+      "coverage": {
+        "declaredRows": 32,
+        "observedRows": 32,
+        "unreadTailBytes": 0,
+        "beyondDeclared": 0,
+        "missingRows": 0,
+        "eofMarker": "present"
+      },
+      "memo": {
+        "nextFreeBlock": 3,
+        "blockSize": 512,
+        "pairing": "structurally-consistent"
+      },
+      "diagnostics": [
+        {
+          "code": "CODEPAGE_UNDECLARED",
+          "start": 29
+        }
+      ],
+      "rows": [
+        {
+          "ordinal": 1,
+          "start": 193,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 194,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-001",
+              "rawHex": "542d30303120"
+            },
+            "DESCR": {
+              "start": 200,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Claw hammer",
+              "rawHex": "436c61772068616d6d657220202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 230,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "HAND",
+              "rawHex": "48414e442020202020202020"
+            },
+            "BRANCH": {
+              "start": 242,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 246,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 2,
+          "start": 256,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 257,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-002",
+              "rawHex": "542d30303220"
+            },
+            "DESCR": {
+              "start": 263,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Tape measure",
+              "rawHex": "54617065206d656173757265202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 293,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "MEASURING",
+              "rawHex": "4d4541535552494e47202020"
+            },
+            "BRANCH": {
+              "start": 305,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 309,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 3,
+          "start": 319,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 320,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-003",
+              "rawHex": "542d30303320"
+            },
+            "DESCR": {
+              "start": 326,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Combination square",
+              "rawHex": "436f6d62696e6174696f6e20737175617265202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 356,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "MEASURING",
+              "rawHex": "4d4541535552494e47202020"
+            },
+            "BRANCH": {
+              "start": 368,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 372,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 4,
+          "start": 382,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 383,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-004",
+              "rawHex": "542d30303420"
+            },
+            "DESCR": {
+              "start": 389,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Adjustable spanner",
+              "rawHex": "41646a75737461626c65207370616e6e6572202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 419,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "HAND",
+              "rawHex": "48414e442020202020202020"
+            },
+            "BRANCH": {
+              "start": 431,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 435,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 5,
+          "start": 445,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 446,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-005",
+              "rawHex": "542d30303520"
+            },
+            "DESCR": {
+              "start": 452,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Socket wrench set",
+              "rawHex": "536f636b6574207772656e63682073657420202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 482,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "HAND",
+              "rawHex": "48414e442020202020202020"
+            },
+            "BRANCH": {
+              "start": 494,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 498,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 6,
+          "start": 508,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 509,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-006",
+              "rawHex": "542d30303620"
+            },
+            "DESCR": {
+              "start": 515,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Hand plane",
+              "rawHex": "48616e6420706c616e652020202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 545,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "WOODWORK",
+              "rawHex": "574f4f44574f524b20202020"
+            },
+            "BRANCH": {
+              "start": 557,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 561,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 7,
+          "start": 571,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 572,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-007",
+              "rawHex": "542d30303720"
+            },
+            "DESCR": {
+              "start": 578,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Cordless drill 18V",
+              "rawHex": "436f72646c657373206472696c6c20313856202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 608,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "POWER",
+              "rawHex": "504f57455220202020202020"
+            },
+            "BRANCH": {
+              "start": 620,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 624,
+              "length": 10,
+              "state": "memo-unverified",
+              "memo": {
+                "block": 1,
+                "payloadStart": 512,
+                "payloadLength": 26,
+                "expectedText": "Chuck sticks; still works."
+              },
+              "rawHex": "20202020202020202031"
+            }
+          }
+        },
+        {
+          "ordinal": 8,
+          "start": 634,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 635,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-008",
+              "rawHex": "542d30303820"
+            },
+            "DESCR": {
+              "start": 641,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Cable reel",
+              "rawHex": "4361626c65207265656c2020202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 671,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "ELECTRICAL",
+              "rawHex": "454c454354524943414c2020"
+            },
+            "BRANCH": {
+              "start": 683,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 687,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 9,
+          "start": 697,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 698,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-009",
+              "rawHex": "542d30303920"
+            },
+            "DESCR": {
+              "start": 704,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Garden fork",
+              "rawHex": "47617264656e20666f726b20202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 734,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "GARDEN",
+              "rawHex": "47415244454e202020202020"
+            },
+            "BRANCH": {
+              "start": 746,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 750,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 10,
+          "start": 760,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 761,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-010",
+              "rawHex": "542d30313020"
+            },
+            "DESCR": {
+              "start": 767,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Spade",
+              "rawHex": "537061646520202020202020202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 797,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "GARDEN",
+              "rawHex": "47415244454e202020202020"
+            },
+            "BRANCH": {
+              "start": 809,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 813,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 11,
+          "start": 823,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 824,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-011",
+              "rawHex": "542d30313120"
+            },
+            "DESCR": {
+              "start": 830,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Long spirit level",
+              "rawHex": "4c6f6e6720737069726974206c6576656c20202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 860,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "MEASURING",
+              "rawHex": "4d4541535552494e47202020"
+            },
+            "BRANCH": {
+              "start": 872,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 876,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 12,
+          "start": 886,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 887,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-012",
+              "rawHex": "542d30313220"
+            },
+            "DESCR": {
+              "start": 893,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Orbital sander",
+              "rawHex": "4f72626974616c2073616e64657220202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 923,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "POWER",
+              "rawHex": "504f57455220202020202020"
+            },
+            "BRANCH": {
+              "start": 935,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 939,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 13,
+          "start": 949,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 950,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-013",
+              "rawHex": "542d30313320"
+            },
+            "DESCR": {
+              "start": 956,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Folding workbench",
+              "rawHex": "466f6c64696e6720776f726b62656e636820202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 986,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "WOODWORK",
+              "rawHex": "574f4f44574f524b20202020"
+            },
+            "BRANCH": {
+              "start": 998,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 1002,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 14,
+          "start": 1012,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 1013,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-014",
+              "rawHex": "542d30313420"
+            },
+            "DESCR": {
+              "start": 1019,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Søren's bench vise",
+              "rawHex": "539b72656e27732062656e63682076697365202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 1049,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "WOODWORK",
+              "rawHex": "574f4f44574f524b20202020"
+            },
+            "BRANCH": {
+              "start": 1061,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 1065,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 15,
+          "start": 1075,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 1076,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-015",
+              "rawHex": "542d30313520"
+            },
+            "DESCR": {
+              "start": 1082,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Pruning saw",
+              "rawHex": "5072756e696e672073617720202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 1112,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "GARDEN",
+              "rawHex": "47415244454e202020202020"
+            },
+            "BRANCH": {
+              "start": 1124,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 1128,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 16,
+          "start": 1138,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 1139,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-016",
+              "rawHex": "542d30313620"
+            },
+            "DESCR": {
+              "start": 1145,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Bolt cutters",
+              "rawHex": "426f6c742063757474657273202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 1175,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "HAND",
+              "rawHex": "48414e442020202020202020"
+            },
+            "BRANCH": {
+              "start": 1187,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 1191,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 17,
+          "start": 1201,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 1202,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-017",
+              "rawHex": "542d30313720"
+            },
+            "DESCR": {
+              "start": 1208,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Staple gun",
+              "rawHex": "537461706c652067756e2020202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 1238,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "HAND",
+              "rawHex": "48414e442020202020202020"
+            },
+            "BRANCH": {
+              "start": 1250,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 1254,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 18,
+          "start": 1264,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 1265,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-018",
+              "rawHex": "542d30313820"
+            },
+            "DESCR": {
+              "start": 1271,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Pipe wrench",
+              "rawHex": "50697065207772656e636820202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 1301,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "PLUMBING",
+              "rawHex": "504c554d42494e4720202020"
+            },
+            "BRANCH": {
+              "start": 1313,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 1317,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 19,
+          "start": 1327,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 1328,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-019",
+              "rawHex": "542d30313920"
+            },
+            "DESCR": {
+              "start": 1334,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Plunger",
+              "rawHex": "506c756e6765722020202020202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 1364,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "PLUMBING",
+              "rawHex": "504c554d42494e4720202020"
+            },
+            "BRANCH": {
+              "start": 1376,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 1380,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 20,
+          "start": 1390,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 1391,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-020",
+              "rawHex": "542d30323020"
+            },
+            "DESCR": {
+              "start": 1397,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Soldering iron",
+              "rawHex": "536f6c646572696e672069726f6e20202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 1427,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "ELECTRICAL",
+              "rawHex": "454c454354524943414c2020"
+            },
+            "BRANCH": {
+              "start": 1439,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 1443,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 21,
+          "start": 1453,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 1454,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-021",
+              "rawHex": "542d30323120"
+            },
+            "DESCR": {
+              "start": 1460,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Junior hacksaw",
+              "rawHex": "4a756e696f72206861636b73617720202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 1490,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "HAND",
+              "rawHex": "48414e442020202020202020"
+            },
+            "BRANCH": {
+              "start": 1502,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 1506,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 22,
+          "start": 1516,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 1517,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-022",
+              "rawHex": "542d30323220"
+            },
+            "DESCR": {
+              "start": 1523,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Wire strippers",
+              "rawHex": "576972652073747269707065727320202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 1553,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "ELECTRICAL",
+              "rawHex": "454c454354524943414c2020"
+            },
+            "BRANCH": {
+              "start": 1565,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 1569,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 23,
+          "start": 1579,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 1580,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-023",
+              "rawHex": "542d30323320"
+            },
+            "DESCR": {
+              "start": 1586,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Rubber mallet",
+              "rawHex": "527562626572206d616c6c65742020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 1616,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "HAND",
+              "rawHex": "48414e442020202020202020"
+            },
+            "BRANCH": {
+              "start": 1628,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 1632,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 24,
+          "start": 1642,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 1643,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-024",
+              "rawHex": "542d30323420"
+            },
+            "DESCR": {
+              "start": 1649,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Hedge shears",
+              "rawHex": "486564676520736865617273202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 1679,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "GARDEN",
+              "rawHex": "47415244454e202020202020"
+            },
+            "BRANCH": {
+              "start": 1691,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 1695,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 25,
+          "start": 1705,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 1706,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-025",
+              "rawHex": "542d30323520"
+            },
+            "DESCR": {
+              "start": 1712,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Paint scraper",
+              "rawHex": "5061696e7420736372617065722020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 1742,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "DECORATING",
+              "rawHex": "4445434f524154494e472020"
+            },
+            "BRANCH": {
+              "start": 1754,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 1758,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 26,
+          "start": 1768,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 1769,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-026",
+              "rawHex": "542d30323620"
+            },
+            "DESCR": {
+              "start": 1775,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Caulking gun",
+              "rawHex": "4361756c6b696e672067756e202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 1805,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "DECORATING",
+              "rawHex": "4445434f524154494e472020"
+            },
+            "BRANCH": {
+              "start": 1817,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 1821,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 27,
+          "start": 1831,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 1832,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-027",
+              "rawHex": "542d30323720"
+            },
+            "DESCR": {
+              "start": 1838,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Crowbar",
+              "rawHex": "43726f776261722020202020202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 1868,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "HAND",
+              "rawHex": "48414e442020202020202020"
+            },
+            "BRANCH": {
+              "start": 1880,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 1884,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 28,
+          "start": 1894,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 1895,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-028",
+              "rawHex": "542d30323820"
+            },
+            "DESCR": {
+              "start": 1901,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Hand riveter",
+              "rawHex": "48616e642072697665746572202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 1931,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "HAND",
+              "rawHex": "48414e442020202020202020"
+            },
+            "BRANCH": {
+              "start": 1943,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 1947,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 29,
+          "start": 1957,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 1958,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-029",
+              "rawHex": "542d30323920"
+            },
+            "DESCR": {
+              "start": 1964,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Stud finder",
+              "rawHex": "537475642066696e64657220202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 1994,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "MEASURING",
+              "rawHex": "4d4541535552494e47202020"
+            },
+            "BRANCH": {
+              "start": 2006,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 2010,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 30,
+          "start": 2020,
+          "length": 63,
+          "deletionByte": 32,
+          "fields": {
+            "TOOLNO": {
+              "start": 2021,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-030",
+              "rawHex": "542d30333020"
+            },
+            "DESCR": {
+              "start": 2027,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Bench brush",
+              "rawHex": "42656e636820627275736820202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 2057,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "WOODWORK",
+              "rawHex": "574f4f44574f524b20202020"
+            },
+            "BRANCH": {
+              "start": 2069,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 2073,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 31,
+          "start": 2083,
+          "length": 63,
+          "deletionByte": 42,
+          "fields": {
+            "TOOLNO": {
+              "start": 2084,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-098",
+              "rawHex": "542d30393820"
+            },
+            "DESCR": {
+              "start": 2090,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Box level",
+              "rawHex": "426f78206c6576656c202020202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 2120,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "MEASURING",
+              "rawHex": "4d4541535552494e47202020"
+            },
+            "BRANCH": {
+              "start": 2132,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 2136,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 32,
+          "start": 2146,
+          "length": 63,
+          "deletionByte": 42,
+          "fields": {
+            "TOOLNO": {
+              "start": 2147,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-099",
+              "rawHex": "542d30393920"
+            },
+            "DESCR": {
+              "start": 2153,
+              "length": 30,
+              "state": "undecoded",
+              "expectedMappedText": "Tile saw 7in",
+              "rawHex": "54696c65207361772037696e202020202020202020202020202020202020"
+            },
+            "CATEGORY": {
+              "start": 2183,
+              "length": 12,
+              "state": "undecoded",
+              "expectedMappedText": "POWER",
+              "rawHex": "504f57455220202020202020"
+            },
+            "BRANCH": {
+              "start": 2195,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "CONDITION": {
+              "start": 2199,
+              "length": 10,
+              "state": "memo-unverified",
+              "memo": {
+                "block": 2,
+                "payloadStart": 1024,
+                "payloadLength": 25,
+                "expectedText": "Written off? Check shelf."
+              },
+              "rawHex": "20202020202020202032"
+            }
+          }
+        }
+      ]
+    },
+    "LOANS.DBF": {
+      "version": 131,
+      "lastUpdate": "2026-04-18",
+      "headerLength": 257,
+      "recordLength": 51,
+      "codePageMark": 0,
+      "memoTableFlag": 0,
+      "fields": [
+        {
+          "name": "LOANNO",
+          "type": "C",
+          "length": 8,
+          "offset": 1,
+          "flags": 0
+        },
+        {
+          "name": "TOOLNO",
+          "type": "C",
+          "length": 6,
+          "offset": 9,
+          "flags": 0
+        },
+        {
+          "name": "MEMBER",
+          "type": "C",
+          "length": 6,
+          "offset": 15,
+          "flags": 0
+        },
+        {
+          "name": "DATEOUT",
+          "type": "D",
+          "length": 8,
+          "offset": 21,
+          "flags": 0
+        },
+        {
+          "name": "DATEIN",
+          "type": "D",
+          "length": 8,
+          "offset": 29,
+          "flags": 0
+        },
+        {
+          "name": "BRANCH",
+          "type": "C",
+          "length": 4,
+          "offset": 37,
+          "flags": 0
+        },
+        {
+          "name": "NOTES",
+          "type": "M",
+          "length": 10,
+          "offset": 41,
+          "flags": 0
+        }
+      ],
+      "coverage": {
+        "declaredRows": 24,
+        "observedRows": 24,
+        "unreadTailBytes": 0,
+        "beyondDeclared": 0,
+        "missingRows": 0,
+        "eofMarker": "present"
+      },
+      "memo": {
+        "nextFreeBlock": 4,
+        "blockSize": 512,
+        "pairing": "structurally-consistent"
+      },
+      "diagnostics": [],
+      "rows": [
+        {
+          "ordinal": 1,
+          "start": 257,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 258,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1001",
+              "rawHex": "4c2d313030312020"
+            },
+            "TOOLNO": {
+              "start": 266,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-001",
+              "rawHex": "542d30303120"
+            },
+            "MEMBER": {
+              "start": 272,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0001",
+              "rawHex": "4d2d30303031"
+            },
+            "DATEOUT": {
+              "start": 278,
+              "length": 8,
+              "state": "value",
+              "value": "2026-03-28",
+              "rawHex": "3230323630333238"
+            },
+            "DATEIN": {
+              "start": 286,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 294,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 298,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 2,
+          "start": 308,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 309,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1002",
+              "rawHex": "4c2d313030322020"
+            },
+            "TOOLNO": {
+              "start": 317,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-002",
+              "rawHex": "542d30303220"
+            },
+            "MEMBER": {
+              "start": 323,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0002",
+              "rawHex": "4d2d30303032"
+            },
+            "DATEOUT": {
+              "start": 329,
+              "length": 8,
+              "state": "value",
+              "value": "2026-03-30",
+              "rawHex": "3230323630333330"
+            },
+            "DATEIN": {
+              "start": 337,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 345,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 349,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 3,
+          "start": 359,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 360,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1003",
+              "rawHex": "4c2d313030332020"
+            },
+            "TOOLNO": {
+              "start": 368,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-003",
+              "rawHex": "542d30303320"
+            },
+            "MEMBER": {
+              "start": 374,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0003",
+              "rawHex": "4d2d30303033"
+            },
+            "DATEOUT": {
+              "start": 380,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-01",
+              "rawHex": "3230323630343031"
+            },
+            "DATEIN": {
+              "start": 388,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 396,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 400,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 4,
+          "start": 410,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 411,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1004",
+              "rawHex": "4c2d313030342020"
+            },
+            "TOOLNO": {
+              "start": 419,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-004",
+              "rawHex": "542d30303420"
+            },
+            "MEMBER": {
+              "start": 425,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0004",
+              "rawHex": "4d2d30303034"
+            },
+            "DATEOUT": {
+              "start": 431,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-02",
+              "rawHex": "3230323630343032"
+            },
+            "DATEIN": {
+              "start": 439,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 447,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 451,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 5,
+          "start": 461,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 462,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1005",
+              "rawHex": "4c2d313030352020"
+            },
+            "TOOLNO": {
+              "start": 470,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-005",
+              "rawHex": "542d30303520"
+            },
+            "MEMBER": {
+              "start": 476,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0005",
+              "rawHex": "4d2d30303035"
+            },
+            "DATEOUT": {
+              "start": 482,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-11",
+              "rawHex": "3230323630343131"
+            },
+            "DATEIN": {
+              "start": 490,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 498,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 502,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 6,
+          "start": 512,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 513,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1006",
+              "rawHex": "4c2d313030362020"
+            },
+            "TOOLNO": {
+              "start": 521,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-006",
+              "rawHex": "542d30303620"
+            },
+            "MEMBER": {
+              "start": 527,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0006",
+              "rawHex": "4d2d30303036"
+            },
+            "DATEOUT": {
+              "start": 533,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-04",
+              "rawHex": "3230323630343034"
+            },
+            "DATEIN": {
+              "start": 541,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 549,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 553,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 7,
+          "start": 563,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 564,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1007",
+              "rawHex": "4c2d313030372020"
+            },
+            "TOOLNO": {
+              "start": 572,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-008",
+              "rawHex": "542d30303820"
+            },
+            "MEMBER": {
+              "start": 578,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0007",
+              "rawHex": "4d2d30303037"
+            },
+            "DATEOUT": {
+              "start": 584,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-04",
+              "rawHex": "3230323630343034"
+            },
+            "DATEIN": {
+              "start": 592,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 600,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 604,
+              "length": 10,
+              "state": "memo-unverified",
+              "memo": {
+                "block": 1,
+                "payloadStart": 512,
+                "payloadLength": 32,
+                "expectedText": "Battery charger lent with drill."
+              },
+              "rawHex": "20202020202020202031"
+            }
+          }
+        },
+        {
+          "ordinal": 8,
+          "start": 614,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 615,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1008",
+              "rawHex": "4c2d313030382020"
+            },
+            "TOOLNO": {
+              "start": 623,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-009",
+              "rawHex": "542d30303920"
+            },
+            "MEMBER": {
+              "start": 629,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0008",
+              "rawHex": "4d2d30303038"
+            },
+            "DATEOUT": {
+              "start": 635,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-06",
+              "rawHex": "3230323630343036"
+            },
+            "DATEIN": {
+              "start": 643,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 651,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 655,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 9,
+          "start": 665,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 666,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1009",
+              "rawHex": "4c2d313030392020"
+            },
+            "TOOLNO": {
+              "start": 674,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-010",
+              "rawHex": "542d30313020"
+            },
+            "MEMBER": {
+              "start": 680,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0009",
+              "rawHex": "4d2d30303039"
+            },
+            "DATEOUT": {
+              "start": 686,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-07",
+              "rawHex": "3230323630343037"
+            },
+            "DATEIN": {
+              "start": 694,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 702,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 706,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 10,
+          "start": 716,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 717,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1010",
+              "rawHex": "4c2d313031302020"
+            },
+            "TOOLNO": {
+              "start": 725,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-011",
+              "rawHex": "542d30313120"
+            },
+            "MEMBER": {
+              "start": 731,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0010",
+              "rawHex": "4d2d30303130"
+            },
+            "DATEOUT": {
+              "start": 737,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-08",
+              "rawHex": "3230323630343038"
+            },
+            "DATEIN": {
+              "start": 745,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 753,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 757,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 11,
+          "start": 767,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 768,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1011",
+              "rawHex": "4c2d313031312020"
+            },
+            "TOOLNO": {
+              "start": 776,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-013",
+              "rawHex": "542d30313320"
+            },
+            "MEMBER": {
+              "start": 782,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0011",
+              "rawHex": "4d2d30303131"
+            },
+            "DATEOUT": {
+              "start": 788,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-10",
+              "rawHex": "3230323630343130"
+            },
+            "DATEIN": {
+              "start": 796,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 804,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 808,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 12,
+          "start": 818,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 819,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1012",
+              "rawHex": "4c2d313031322020"
+            },
+            "TOOLNO": {
+              "start": 827,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-014",
+              "rawHex": "542d30313420"
+            },
+            "MEMBER": {
+              "start": 833,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0012",
+              "rawHex": "4d2d30303132"
+            },
+            "DATEOUT": {
+              "start": 839,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-11",
+              "rawHex": "3230323630343131"
+            },
+            "DATEIN": {
+              "start": 847,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 855,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 859,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 13,
+          "start": 869,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 870,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1013",
+              "rawHex": "4c2d313031332020"
+            },
+            "TOOLNO": {
+              "start": 878,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-015",
+              "rawHex": "542d30313520"
+            },
+            "MEMBER": {
+              "start": 884,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0013",
+              "rawHex": "4d2d30303133"
+            },
+            "DATEOUT": {
+              "start": 890,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-13",
+              "rawHex": "3230323630343133"
+            },
+            "DATEIN": {
+              "start": 898,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 906,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 910,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 14,
+          "start": 920,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 921,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1014",
+              "rawHex": "4c2d313031342020"
+            },
+            "TOOLNO": {
+              "start": 929,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-016",
+              "rawHex": "542d30313620"
+            },
+            "MEMBER": {
+              "start": 935,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0014",
+              "rawHex": "4d2d30303134"
+            },
+            "DATEOUT": {
+              "start": 941,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-14",
+              "rawHex": "3230323630343134"
+            },
+            "DATEIN": {
+              "start": 949,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 957,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 961,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 15,
+          "start": 971,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 972,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1015",
+              "rawHex": "4c2d313031352020"
+            },
+            "TOOLNO": {
+              "start": 980,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-017",
+              "rawHex": "542d30313720"
+            },
+            "MEMBER": {
+              "start": 986,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0015",
+              "rawHex": "4d2d30303135"
+            },
+            "DATEOUT": {
+              "start": 992,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-15",
+              "rawHex": "3230323630343135"
+            },
+            "DATEIN": {
+              "start": 1000,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 1008,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 1012,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 16,
+          "start": 1022,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 1023,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1016",
+              "rawHex": "4c2d313031362020"
+            },
+            "TOOLNO": {
+              "start": 1031,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-018",
+              "rawHex": "542d30313820"
+            },
+            "MEMBER": {
+              "start": 1037,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0016",
+              "rawHex": "4d2d30303136"
+            },
+            "DATEOUT": {
+              "start": 1043,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-16",
+              "rawHex": "3230323630343136"
+            },
+            "DATEIN": {
+              "start": 1051,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 1059,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 1063,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 17,
+          "start": 1073,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 1074,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1017",
+              "rawHex": "4c2d313031372020"
+            },
+            "TOOLNO": {
+              "start": 1082,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T7",
+              "rawHex": "543720202020"
+            },
+            "MEMBER": {
+              "start": 1088,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0017",
+              "rawHex": "4d2d30303137"
+            },
+            "DATEOUT": {
+              "start": 1094,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-17",
+              "rawHex": "3230323630343137"
+            },
+            "DATEIN": {
+              "start": 1102,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 1110,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 1114,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 18,
+          "start": 1124,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 1125,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1018",
+              "rawHex": "4c2d313031382020"
+            },
+            "TOOLNO": {
+              "start": 1133,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-012",
+              "rawHex": "542d30313220"
+            },
+            "MEMBER": {
+              "start": 1139,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0018",
+              "rawHex": "4d2d30303138"
+            },
+            "DATEOUT": {
+              "start": 1145,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-09",
+              "rawHex": "3230323630343039"
+            },
+            "DATEIN": {
+              "start": 1153,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 1161,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 1165,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 19,
+          "start": 1175,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 1176,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1018",
+              "rawHex": "4c2d313031382020"
+            },
+            "TOOLNO": {
+              "start": 1184,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-021",
+              "rawHex": "542d30323120"
+            },
+            "MEMBER": {
+              "start": 1190,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0019",
+              "rawHex": "4d2d30303139"
+            },
+            "DATEOUT": {
+              "start": 1196,
+              "length": 8,
+              "state": "value",
+              "value": "2026-03-02",
+              "rawHex": "3230323630333032"
+            },
+            "DATEIN": {
+              "start": 1204,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 1212,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 1216,
+              "length": 10,
+              "state": "memo-unverified",
+              "memo": {
+                "block": 2,
+                "payloadStart": 1024,
+                "payloadLength": 40,
+                "expectedText": "Keyed twice; replaced by entry of 09/04."
+              },
+              "rawHex": "20202020202020202032"
+            }
+          }
+        },
+        {
+          "ordinal": 20,
+          "start": 1226,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 1227,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1020",
+              "rawHex": "4c2d313032302020"
+            },
+            "TOOLNO": {
+              "start": 1235,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-099",
+              "rawHex": "542d30393920"
+            },
+            "MEMBER": {
+              "start": 1241,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0020",
+              "rawHex": "4d2d30303230"
+            },
+            "DATEOUT": {
+              "start": 1247,
+              "length": 8,
+              "state": "value",
+              "value": "2026-03-14",
+              "rawHex": "3230323630333134"
+            },
+            "DATEIN": {
+              "start": 1255,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 1263,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 1267,
+              "length": 10,
+              "state": "memo-unverified",
+              "memo": {
+                "block": 3,
+                "payloadStart": 1536,
+                "payloadLength": 45,
+                "expectedText": "Member moved away. Tool not seen since March."
+              },
+              "rawHex": "20202020202020202033"
+            }
+          }
+        },
+        {
+          "ordinal": 21,
+          "start": 1277,
+          "length": 51,
+          "deletionByte": 42,
+          "fields": {
+            "LOANNO": {
+              "start": 1278,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1021",
+              "rawHex": "4c2d313032312020"
+            },
+            "TOOLNO": {
+              "start": 1286,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-005",
+              "rawHex": "542d30303520"
+            },
+            "MEMBER": {
+              "start": 1292,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0021",
+              "rawHex": "4d2d30303231"
+            },
+            "DATEOUT": {
+              "start": 1298,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-11",
+              "rawHex": "3230323630343131"
+            },
+            "DATEIN": {
+              "start": 1306,
+              "length": 8,
+              "state": "blank",
+              "rawHex": "2020202020202020"
+            },
+            "BRANCH": {
+              "start": 1314,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 1318,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 22,
+          "start": 1328,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 1329,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1022",
+              "rawHex": "4c2d313032322020"
+            },
+            "TOOLNO": {
+              "start": 1337,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-019",
+              "rawHex": "542d30313920"
+            },
+            "MEMBER": {
+              "start": 1343,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0022",
+              "rawHex": "4d2d30303232"
+            },
+            "DATEOUT": {
+              "start": 1349,
+              "length": 8,
+              "state": "value",
+              "value": "2026-03-20",
+              "rawHex": "3230323630333230"
+            },
+            "DATEIN": {
+              "start": 1357,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-03",
+              "rawHex": "3230323630343033"
+            },
+            "BRANCH": {
+              "start": 1365,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 1369,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 23,
+          "start": 1379,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 1380,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1023",
+              "rawHex": "4c2d313032332020"
+            },
+            "TOOLNO": {
+              "start": 1388,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-020",
+              "rawHex": "542d30323020"
+            },
+            "MEMBER": {
+              "start": 1394,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0023",
+              "rawHex": "4d2d30303233"
+            },
+            "DATEOUT": {
+              "start": 1400,
+              "length": 8,
+              "state": "value",
+              "value": "2026-03-25",
+              "rawHex": "3230323630333235"
+            },
+            "DATEIN": {
+              "start": 1408,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-10",
+              "rawHex": "3230323630343130"
+            },
+            "BRANCH": {
+              "start": 1416,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 1420,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        },
+        {
+          "ordinal": 24,
+          "start": 1430,
+          "length": 51,
+          "deletionByte": 32,
+          "fields": {
+            "LOANNO": {
+              "start": 1431,
+              "length": 8,
+              "state": "undecoded",
+              "expectedMappedText": "L-1024",
+              "rawHex": "4c2d313032342020"
+            },
+            "TOOLNO": {
+              "start": 1439,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "T-022",
+              "rawHex": "542d30323220"
+            },
+            "MEMBER": {
+              "start": 1445,
+              "length": 6,
+              "state": "undecoded",
+              "expectedMappedText": "M-0024",
+              "rawHex": "4d2d30303234"
+            },
+            "DATEOUT": {
+              "start": 1451,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-01",
+              "rawHex": "3230323630343031"
+            },
+            "DATEIN": {
+              "start": 1459,
+              "length": 8,
+              "state": "value",
+              "value": "2026-04-15",
+              "rawHex": "3230323630343135"
+            },
+            "BRANCH": {
+              "start": 1467,
+              "length": 4,
+              "state": "undecoded",
+              "expectedMappedText": "MAIN",
+              "rawHex": "4d41494e"
+            },
+            "NOTES": {
+              "start": 1471,
+              "length": 10,
+              "state": "blank",
+              "rawHex": "20202020202020202020"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

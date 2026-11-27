@@ -1,0 +1,35 @@
+{
+  "source": "LOANS.DBF",
+  "profile": "profile-b",
+  "fixture": "N8a",
+  "coverage": {
+    "declaredRows": 24,
+    "observedRows": 24,
+    "unreadTailBytes": 0,
+    "beyondDeclared": 0,
+    "missingRows": 0,
+    "eofMarker": "absent"
+  },
+  "changes": {
+    "fieldTypes": {
+      "DATEOUT": "Y",
+      "CREATED": "B"
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "UNSUPPORTED_FIELD_TYPE",
+      "start": 139,
+      "field": "DATEOUT"
+    },
+    {
+      "code": "UNSUPPORTED_FIELD_TYPE",
+      "start": 267,
+      "field": "CREATED"
+    },
+    {
+      "code": "EOF_MARKER_ABSENT",
+      "start": 2008
+    }
+  ]
+}

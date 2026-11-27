@@ -1,0 +1,14 @@
+{
+  "replaceLoans": [
+    {
+      "ordinal": 18,
+      "issueDate": "2026-04-10"
+    }
+  ],
+  "rawDateOut": {
+    "ordinal": 18,
+    "beforeAscii": "20260409",
+    "afterAscii": "20260410",
+    "width": 8
+  }
+}

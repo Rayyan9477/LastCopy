@@ -1,0 +1,23 @@
+{
+  "source": "LOANS.DBF",
+  "profile": "profile-a",
+  "fixture": "N2a",
+  "coverage": {
+    "declaredRows": 26,
+    "observedRows": 24,
+    "unreadTailBytes": 0,
+    "beyondDeclared": 0,
+    "missingRows": 2,
+    "eofMarker": "present"
+  },
+  "changes": {
+    "declaredRows": 26,
+    "eofMarkerAt": 1481
+  },
+  "diagnostics": [
+    {
+      "code": "HEADER_COUNT_MISMATCH",
+      "start": 4
+    }
+  ]
+}

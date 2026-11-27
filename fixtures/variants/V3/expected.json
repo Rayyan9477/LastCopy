@@ -1,0 +1,104 @@
+{
+  "base": "golden.after",
+  "controlDate": "2026-04-18",
+  "cutoverDate": "2026-05-02",
+  "decisionStatus": {
+    "carried": [
+      "DEC-1",
+      "DEC-3b",
+      "P1"
+    ],
+    "stale": [
+      "DEC-2",
+      "DEC-3a",
+      "DEC-4"
+    ]
+  },
+  "afterReconfirmation": {
+    "physicalLoans": 25,
+    "loanCounts": {
+      "acceptedOpen": 18,
+      "historical": 4,
+      "excluded": 2,
+      "held": 1
+    },
+    "loanDispositionChanges": {
+      "R03": "historical",
+      "R25": "accepted-open"
+    },
+    "comparison": {
+      "state": "matched",
+      "report": 18,
+      "accepted": 18,
+      "pending": [],
+      "possibleRange": [
+        18,
+        19
+      ]
+    },
+    "rollForward": {
+      "controlOpen": 18,
+      "issued": 1,
+      "returned": 1,
+      "cutoverOpen": 18,
+      "issuedRows": [
+        "R25"
+      ],
+      "returnedRows": [
+        "R03"
+      ]
+    },
+    "issuesAdded": [
+      [
+        "POST_CONTROL_MOVEMENT",
+        "L-1025",
+        "INFO"
+      ]
+    ],
+    "corroborationAtCutover": {
+      "R25": "none"
+    },
+    "sourceOnlyMovements": 1,
+    "label": "Reviewed with holds",
+    "controlOpenLoanIds": [
+      "L-1001",
+      "L-1002",
+      "L-1003",
+      "L-1004",
+      "L-1005",
+      "L-1006",
+      "L-1007",
+      "L-1008",
+      "L-1009",
+      "L-1010",
+      "L-1011",
+      "L-1012",
+      "L-1013",
+      "L-1014",
+      "L-1015",
+      "L-1016",
+      "L-1017",
+      "L-1018"
+    ],
+    "cutoverOpenLoanIds": [
+      "L-1001",
+      "L-1002",
+      "L-1004",
+      "L-1005",
+      "L-1006",
+      "L-1007",
+      "L-1008",
+      "L-1009",
+      "L-1010",
+      "L-1011",
+      "L-1012",
+      "L-1013",
+      "L-1014",
+      "L-1015",
+      "L-1016",
+      "L-1017",
+      "L-1018",
+      "L-1025"
+    ]
+  }
+}

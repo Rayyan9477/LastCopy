@@ -1,0 +1,33 @@
+{
+  "source": "LOANS.DBF",
+  "profile": "profile-a",
+  "fixture": "N7",
+  "coverage": {
+    "declaredRows": 24,
+    "observedRows": 24,
+    "unreadTailBytes": 0,
+    "beyondDeclared": 0,
+    "missingRows": 0,
+    "eofMarker": "present"
+  },
+  "changes": {
+    "returnStates": {
+      "22": "malformed",
+      "23": "malformed"
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "VALUE_MALFORMED",
+      "start": 1357,
+      "ordinal": 22,
+      "field": "DATEIN"
+    },
+    {
+      "code": "VALUE_MALFORMED",
+      "start": 1408,
+      "ordinal": 23,
+      "field": "DATEIN"
+    }
+  ]
+}

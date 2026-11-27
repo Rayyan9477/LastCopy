@@ -1,0 +1,24 @@
+{
+  "source": "TOOLS.DBF",
+  "profile": "profile-a",
+  "fixture": "N6",
+  "coverage": {
+    "declaredRows": 32,
+    "observedRows": 32,
+    "unreadTailBytes": 0,
+    "beyondDeclared": 0,
+    "missingRows": 0,
+    "eofMarker": "present"
+  },
+  "changes": {
+    "codePageMark": 0,
+    "highBitOrdinal": 14,
+    "highBitByte": 155
+  },
+  "diagnostics": [
+    {
+      "code": "CODEPAGE_UNDECLARED",
+      "start": 29
+    }
+  ]
+}

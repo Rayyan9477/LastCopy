@@ -1,0 +1,35 @@
+{
+  "base": "golden.after",
+  "loanCounts": {
+    "acceptedOpen": 18,
+    "historical": 4,
+    "excluded": 2,
+    "held": 0
+  },
+  "catalogueCounts": {
+    "accepted": 31,
+    "excluded": 1,
+    "held": 0
+  },
+  "loanDispositionChanges": {
+    "R20": "historical"
+  },
+  "catalogueDispositionChanges": {
+    "T-099": "accepted"
+  },
+  "returnStateChanges": {
+    "R20": "closed-by-evidence"
+  },
+  "comparison": {
+    "level": "row-keyed",
+    "state": "matched",
+    "report": 18,
+    "accepted": 18,
+    "possibleRange": [
+      18,
+      18
+    ],
+    "explainedDifferences": 0
+  },
+  "label": "Reviewed and reconciled"
+}

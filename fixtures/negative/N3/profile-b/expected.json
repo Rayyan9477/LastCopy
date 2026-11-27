@@ -1,0 +1,14 @@
+{
+  "base": "golden.after",
+  "loanCounts": {
+    "acceptedOpen": 18,
+    "historical": 3,
+    "excluded": 2,
+    "held": 1
+  },
+  "memoState": {
+    "R07": "memo-missing",
+    "R19": "memo-missing",
+    "R20": "memo-missing"
+  }
+}

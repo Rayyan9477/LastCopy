@@ -1,0 +1,20 @@
+{
+  "base": "golden.after",
+  "comparison": {
+    "level": "row-keyed",
+    "state": "discrepant",
+    "report": 18,
+    "accepted": 18
+  },
+  "acceptedItemChanges": {
+    "R17": "T-023"
+  },
+  "issuesAdded": [
+    [
+      "ATTRIBUTE_MISMATCH",
+      "L-1017",
+      "OPEN"
+    ]
+  ],
+  "label": "Reviewed with holds"
+}

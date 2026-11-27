@@ -1,0 +1,90 @@
+{
+  "build": "9ae53df8325c1a65125e81ac18c51c65dea48f1c0616d396fe3b67a0712d0d29",
+  "date": "2026-11-27",
+  "fixtures": {
+    "files": 69,
+    "reproduced": 70,
+    "tests": 91,
+    "profiles": [
+      "dBASE III / DBT",
+      "Visual FoxPro / FPT"
+    ]
+  },
+  "offsetting": [
+    {
+      "variant": "V2-O1",
+      "change": "Wrong duplicate chosen",
+      "accepted": 18,
+      "row": [
+        "Different printed item or issue date for L-1018"
+      ],
+      "aggregate": "Missed by the equal total"
+    },
+    {
+      "variant": "V2-O2",
+      "change": "Wrong date convention",
+      "accepted": 18,
+      "row": [
+        "L-1016 printed without a cohort match",
+        "L-1022 absent from report"
+      ],
+      "aggregate": "Missed by the equal total"
+    },
+    {
+      "variant": "V2-O3",
+      "change": "Wrong alias chosen",
+      "accepted": 18,
+      "row": [
+        "Item code for L-1017 differs"
+      ],
+      "aggregate": "Missed by the equal total"
+    },
+    {
+      "variant": "V2-O4",
+      "change": "Omitted open row and extra deleted row",
+      "accepted": 18,
+      "row": [
+        "L-1016 printed without a cohort match",
+        "L-1021 absent from report"
+      ],
+      "aggregate": "Missed by the equal total"
+    }
+  ],
+  "stale": {
+    "old": "Reviewed revision",
+    "edit": "Loan R18 issue date changed",
+    "changed": 1,
+    "retained": 5
+  },
+  "browsers": [
+    {
+      "engine": "Chromium",
+      "version": "159.0.8154.6",
+      "replayed": 2,
+      "businessDigest": "b0cce49eeeaf4d3fedcb2e0049232d5f942fcfe47e6df4f378d7352f1754ec0c",
+      "requests": 0,
+      "held": [
+        "L-1020"
+      ]
+    },
+    {
+      "engine": "Firefox",
+      "version": "159.0",
+      "replayed": 2,
+      "businessDigest": "b0cce49eeeaf4d3fedcb2e0049232d5f942fcfe47e6df4f378d7352f1754ec0c",
+      "requests": 0,
+      "held": [
+        "L-1020"
+      ]
+    }
+  ],
+  "access": {
+    "version": "4.14.0",
+    "surfaces": 12,
+    "serious": 0,
+    "critical": 0,
+    "keyboard": true,
+    "reflow": true,
+    "cancel": true
+  }
+}

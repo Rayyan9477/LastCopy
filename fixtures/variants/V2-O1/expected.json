@@ -1,0 +1,21 @@
+{
+  "base": "golden.after",
+  "comparison": {
+    "level": "row-keyed",
+    "state": "discrepant",
+    "report": 18,
+    "accepted": 18
+  },
+  "loanDispositionChanges": {
+    "R18": "excluded",
+    "R19": "accepted-open"
+  },
+  "issuesAdded": [
+    [
+      "ATTRIBUTE_MISMATCH",
+      "L-1018",
+      "OPEN"
+    ]
+  ],
+  "label": "Reviewed with holds"
+}

@@ -1,0 +1,23 @@
+{
+  "source": "LOANS.DBF",
+  "profile": "profile-a",
+  "fixture": "N4b",
+  "coverage": {
+    "declaredRows": 24,
+    "observedRows": 24,
+    "unreadTailBytes": 0,
+    "beyondDeclared": 0,
+    "missingRows": 0,
+    "eofMarker": "present"
+  },
+  "changes": {
+    "memoPairing": "structurally-consistent",
+    "dbfBytesUnchanged": true,
+    "differentMemoOrdinals": [
+      7,
+      19,
+      20
+    ]
+  },
+  "diagnostics": []
+}

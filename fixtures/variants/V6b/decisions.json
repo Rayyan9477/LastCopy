@@ -1,0 +1,79 @@
+[
+  {
+    "id": "EV-2",
+    "kind": "shelf-check",
+    "subject": "T-099",
+    "result": "absent",
+    "checkedOn": "2026-04-20",
+    "actorLabel": "Cedar Street custodian",
+    "independence": "system-independent"
+  },
+  {
+    "id": "EV-3",
+    "kind": "borrower-confirmation",
+    "subject": "L-1020",
+    "result": "confirmed-out",
+    "checkedOn": "2026-04-20",
+    "actorLabel": "Cedar Street custodian",
+    "independence": "system-independent"
+  },
+  {
+    "id": "DEC-6c",
+    "subject": {
+      "role": "loans",
+      "ordinal": 20
+    },
+    "outcomes": [
+      {
+        "role": "loans",
+        "ordinal": 20,
+        "outcome": "accept-open"
+      }
+    ],
+    "supersedes": "DEC-3a",
+    "citations": [
+      {
+        "kind": "evidence",
+        "evidenceId": "EV-3"
+      }
+    ]
+  },
+  {
+    "id": "DEC-6d",
+    "subject": {
+      "role": "catalogue",
+      "ordinal": 32
+    },
+    "outcomes": [
+      {
+        "role": "catalogue",
+        "ordinal": 32,
+        "outcome": "accept-open"
+      }
+    ],
+    "supersedes": "DEC-3b",
+    "citations": [
+      {
+        "kind": "evidence",
+        "evidenceId": "EV-2"
+      },
+      {
+        "kind": "evidence",
+        "evidenceId": "EV-3"
+      }
+    ]
+  },
+  {
+    "id": "DEC-6e",
+    "rule": "NOT_ON_REPORT",
+    "subject": "L-1020",
+    "outcomes": [],
+    "resolution": "explained-difference",
+    "citations": [
+      {
+        "kind": "evidence",
+        "evidenceId": "EV-3"
+      }
+    ]
+  }
+]

@@ -1,0 +1,144 @@
+[
+  {
+    "id": "DEC-1",
+    "rule": "ITEM_ALIAS",
+    "subject": "L-1017",
+    "outcomes": [
+      {
+        "role": "loans",
+        "ordinal": 17,
+        "outcome": "accept-open",
+        "itemCode": "T-007"
+      }
+    ],
+    "citations": [
+      {
+        "kind": "report-line",
+        "line": 17
+      },
+      {
+        "kind": "catalogue-row",
+        "ordinal": 7
+      }
+    ],
+    "rationale": "The report and live catalogue identify T-007."
+  },
+  {
+    "id": "DEC-2",
+    "rule": "DUPLICATE_LOAN_ID",
+    "subject": "L-1018",
+    "outcomes": [
+      {
+        "role": "loans",
+        "ordinal": 18,
+        "outcome": "accept-open"
+      },
+      {
+        "role": "loans",
+        "ordinal": 19,
+        "outcome": "exclude"
+      }
+    ],
+    "citations": [
+      {
+        "kind": "report-line",
+        "line": 18
+      }
+    ],
+    "rationale": "The printed item and date identify R18. R19 does not match that line."
+  },
+  {
+    "id": "DEC-3a",
+    "rule": "ORPHAN_LOAN",
+    "subject": "L-1020",
+    "outcomes": [
+      {
+        "role": "loans",
+        "ordinal": 20,
+        "outcome": "hold"
+      }
+    ],
+    "citations": [
+      {
+        "kind": "loan-row",
+        "ordinal": 20
+      },
+      {
+        "kind": "catalogue-row",
+        "ordinal": 32
+      }
+    ],
+    "rationale": "Item record deleted; tool location unknown.",
+    "nextAction": "Shelf check T-099."
+  },
+  {
+    "id": "DEC-3b",
+    "rule": "DELETED_ROW",
+    "subject": "T-099",
+    "outcomes": [
+      {
+        "role": "catalogue",
+        "ordinal": 32,
+        "outcome": "hold"
+      }
+    ],
+    "citations": [
+      {
+        "kind": "catalogue-row",
+        "ordinal": 32
+      },
+      {
+        "kind": "loan-row",
+        "ordinal": 20
+      }
+    ],
+    "rationale": "Item record deleted; tool location unknown.",
+    "nextAction": "Shelf check T-099."
+  },
+  {
+    "id": "DEC-4",
+    "rule": "DELETED_ROW",
+    "subject": "L-1021",
+    "outcomes": [
+      {
+        "role": "loans",
+        "ordinal": 21,
+        "outcome": "exclude"
+      }
+    ],
+    "citations": [
+      {
+        "kind": "loan-row",
+        "ordinal": 21
+      },
+      {
+        "kind": "loan-row",
+        "ordinal": 5
+      },
+      {
+        "kind": "report-line",
+        "line": 5
+      }
+    ],
+    "rationale": "Deletion flag and matching item and issue date on the separate L-1005 entry."
+  },
+  {
+    "id": "P1",
+    "rule": "DELETED_ROW",
+    "subject": "T-098",
+    "outcomes": [
+      {
+        "role": "catalogue",
+        "ordinal": 31,
+        "outcome": "exclude"
+      }
+    ],
+    "citations": [
+      {
+        "kind": "policy",
+        "policyId": "P1"
+      }
+    ],
+    "rationale": "Exclude deletion-flagged catalogue items that no loan row references."
+  }
+]

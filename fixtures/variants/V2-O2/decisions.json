@@ -1,0 +1,56 @@
+{
+  "dayFirst": [
+    {
+      "id": "DEC-P16",
+      "rule": "POLICY_SENSITIVE",
+      "subject": "L-1016",
+      "selectedPolicy": "DD/MM/YY",
+      "citations": [
+        {
+          "kind": "report-line",
+          "line": 16
+        }
+      ]
+    },
+    {
+      "id": "DEC-P22",
+      "rule": "POLICY_SENSITIVE",
+      "subject": "L-1022",
+      "selectedPolicy": "DD/MM/YY",
+      "citations": [
+        {
+          "kind": "report-absence",
+          "loanId": "L-1022"
+        }
+      ]
+    }
+  ],
+  "monthFirst": [
+    {
+      "id": "DEC-P16",
+      "rule": "POLICY_SENSITIVE",
+      "subject": "L-1016",
+      "selectedPolicy": "MM/DD/YY",
+      "citations": [
+        {
+          "kind": "loan-row",
+          "ordinal": 16
+        }
+      ],
+      "rationale": "Intentional incorrect interpretation."
+    },
+    {
+      "id": "DEC-P22",
+      "rule": "POLICY_SENSITIVE",
+      "subject": "L-1022",
+      "selectedPolicy": "MM/DD/YY",
+      "citations": [
+        {
+          "kind": "loan-row",
+          "ordinal": 22
+        }
+      ],
+      "rationale": "Intentional incorrect interpretation."
+    }
+  ]
+}

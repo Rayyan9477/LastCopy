@@ -1,0 +1,28 @@
+{
+  "source": "LOANS.DBF",
+  "profile": "profile-b",
+  "fixture": "N4b",
+  "coverage": {
+    "declaredRows": 24,
+    "observedRows": 24,
+    "unreadTailBytes": 0,
+    "beyondDeclared": 0,
+    "missingRows": 0,
+    "eofMarker": "absent"
+  },
+  "changes": {
+    "memoPairing": "structurally-consistent",
+    "dbfBytesUnchanged": true,
+    "differentMemoOrdinals": [
+      7,
+      19,
+      20
+    ]
+  },
+  "diagnostics": [
+    {
+      "code": "EOF_MARKER_ABSENT",
+      "start": 2008
+    }
+  ]
+}

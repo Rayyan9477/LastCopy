@@ -1,0 +1,32 @@
+{
+  "source": "LOANS.DBF",
+  "profile": "profile-a",
+  "fixture": "N1",
+  "coverage": {
+    "declaredRows": 24,
+    "observedRows": 19,
+    "unreadTailBytes": 10,
+    "beyondDeclared": 0,
+    "missingRows": 5,
+    "eofMarker": "absent",
+    "truncatedOrdinal": 20
+  },
+  "changes": {
+    "fileSize": 1236
+  },
+  "diagnostics": [
+    {
+      "code": "TRUNCATED_RECORD",
+      "start": 1226,
+      "ordinal": 20
+    },
+    {
+      "code": "HEADER_COUNT_MISMATCH",
+      "start": 4
+    },
+    {
+      "code": "EOF_MARKER_ABSENT",
+      "start": 1236
+    }
+  ]
+}

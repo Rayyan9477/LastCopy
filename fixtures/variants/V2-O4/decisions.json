@@ -1,0 +1,46 @@
+[
+  {
+    "id": "OV-16",
+    "subject": {
+      "role": "loans",
+      "ordinal": 16
+    },
+    "outcomes": [
+      {
+        "role": "loans",
+        "ordinal": 16,
+        "outcome": "exclude"
+      }
+    ],
+    "citations": [
+      {
+        "kind": "loan-row",
+        "ordinal": 16
+      }
+    ],
+    "rationale": "Intentional incorrect exclusion."
+  },
+  {
+    "id": "DEC-4",
+    "subject": {
+      "role": "loans",
+      "ordinal": 21
+    },
+    "outcomes": [
+      {
+        "role": "loans",
+        "ordinal": 21,
+        "outcome": "accept-open"
+      }
+    ],
+    "replacesBase": "DEC-4",
+    "rule": "DELETED_ROW",
+    "citations": [
+      {
+        "kind": "loan-row",
+        "ordinal": 21
+      }
+    ],
+    "rationale": "Intentional incorrect reversal of deletion review."
+  }
+]

@@ -1,0 +1,45 @@
+{
+  "base": "golden.after",
+  "loanCounts": {
+    "acceptedOpen": 19,
+    "historical": 3,
+    "excluded": 2,
+    "held": 0
+  },
+  "catalogueCounts": {
+    "accepted": 31,
+    "excluded": 1,
+    "held": 0
+  },
+  "loanDispositionChanges": {
+    "R20": "accepted-open"
+  },
+  "catalogueDispositionChanges": {
+    "T-099": "accepted"
+  },
+  "comparison": {
+    "level": "row-keyed",
+    "state": "explained",
+    "report": 18,
+    "accepted": 19,
+    "possibleRange": [
+      19,
+      19
+    ],
+    "explainedDifferences": 1
+  },
+  "issuesAdded": [
+    [
+      "NOT_ON_REPORT",
+      "L-1020",
+      "RESOLVED"
+    ]
+  ],
+  "corroboration": {
+    "R20": "independent"
+  },
+  "label": "Reviewed and reconciled",
+  "limits": [
+    "Control report omitted 1 loan; independently confirmed."
+  ]
+}

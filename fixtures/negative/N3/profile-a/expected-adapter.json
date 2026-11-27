@@ -1,0 +1,27 @@
+{
+  "source": "LOANS.DBF",
+  "profile": "profile-a",
+  "fixture": "N3",
+  "coverage": {
+    "declaredRows": 24,
+    "observedRows": 24,
+    "unreadTailBytes": 0,
+    "beyondDeclared": 0,
+    "missingRows": 0,
+    "eofMarker": "present"
+  },
+  "changes": {
+    "memoPairing": "missing",
+    "memoMissingOrdinals": [
+      7,
+      19,
+      20
+    ]
+  },
+  "diagnostics": [
+    {
+      "code": "MEMO_FILE_MISSING",
+      "start": 0
+    }
+  ]
+}
