@@ -128,7 +128,7 @@ Intake limits are 100 MiB per input, 250 MiB total selected input, 100,000 physi
 
 ## Reproducibility
 
-The manifest records the app version and a build fingerprint over project source bytes, the dependency lock, build configuration and bundled Cedar Street inputs. Before Git is enabled, this fingerprint identifies the exact local build without a commit ID. Integrity checks work from the bundle alone. Replay needs the originals and the recorded build. Past releases stay immutable historical records.
+The manifest records the app version and a build fingerprint over project source bytes, the dependency lock, build configuration and bundled Cedar Street inputs. This fingerprint identifies the local build independently of a commit ID. Integrity checks work from the bundle alone. Replay needs the originals and the recorded build. Past releases stay immutable historical records.
 
 ## Sources
 
@@ -140,4 +140,5 @@ Checked 2026-11-25:
 - [dbf on PyPI](https://pypi.org/project/dbf/), which reads and writes dBASE III, Clipper, FoxPro and Visual FoxPro tables including memos and nulls, but not autoincrement or varchar.
 - [WHATWG Encoding Standard](https://encoding.spec.whatwg.org/).
 - [PDF.js advisory GHSA-wgrm-67xf-hhpq](https://github.com/mozilla/pdf.js/security/advisories/GHSA-wgrm-67xf-hhpq).
+
 

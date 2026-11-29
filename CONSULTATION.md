@@ -103,3 +103,27 @@ AGY CLI supplied the row-matching draft after the contract freeze. Codex integra
 ## 2026-11-27 · LC-05 persistence and verification
 
 AGY CLI advised on atomic IndexedDB revisions, browser locks, portable source reattachment, and independent integrity and replay. AGY then reviewed the integrated storage and verification code. Codex implemented the accepted changes and confirmed the production behavior in Chromium and Firefox. [Contract consultation](references/agy/2026-11-27-lc05-design.md) · [Implementation review](references/agy/2026-11-27-lc05-implementation-review.md)
+
+## 2026-11-27 · LC-06 and local LC-07
+
+AGY reviewed the polish and access changes, then reviewed the publication prerequisites against the synthetic build evidence. Codex tested accessible focus, adapted the record/source panes at 200% zoom, verified the in-app sheet and compiled the proof into the measured build. The submission draft and recorded walkthrough cite the observed held loan and external prerequisites. [LC-06 review](references/agy/2026-11-27-lc06-review.md) · [LC-07 review](references/agy/2026-11-27-lc07-submission-review.md)
+
+
+## 2026-11-27 · LC-07 screen-reader checks
+
+AGY CLI reviewed a synthetic brief for the NVDA walkthrough and independent viewer test. Codex ran actual NVDA, repaired two missed announcements, and repeated the browser and evidence checks. The viewer trial awaits participants. [AGY review and disposition](references/agy/2026-11-27-lc07-nvda-review.md) · [Observed accessibility results](docs/proof/accessibility.md)
+
+
+## 2026-11-27 · LC-07 local verification follow-up
+
+AGY CLI proposed checks for native Firefox, altered-file retry and the participant protocol. Codex reproduced stale verification state, fixed it, and also removed the report template's hard-coded tool and member prefixes. The browser preflight confirmed the mirrored input and the original Visual FoxPro archive. [AGY notes](references/agy/2026-11-27-lc07-local-followup.md) · [Local verification](docs/proof/gates/lc-07-local.md)
+
+
+## 2026-11-27 · LC-07 native browser retest
+
+AGY CLI reviewed exact foreground ownership and Windows Firefox isolation. Codex added a foreground check for the exact Playwright Chromium process before starting NVDA and before every native keystroke. Codex checked both the Playwright bundle and Mozilla's stock Firefox through geckodriver. [AGY notes](references/agy/2026-11-27-lc07-browser-retest.md) · [Runtime record](docs/proof/gates/lc-07-native-browser.md)
+
+
+## 2026-11-27 · LC-07 local closeout
+
+AGY reviewed the evidence boundary for the Visual FoxPro cross-browser run. Codex verified that a one-byte FPT change was refused and that valid replays matched across Windows Chromium and WSL Firefox. [AGY notes](references/agy/2026-11-27-lc07-local-closeout.md)

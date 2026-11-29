@@ -1,0 +1,29 @@
+# JavaScript dependencies and generated build output
+/node_modules/
+/dist/
+
+# Python environments and caches
+/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Browser and test-runner output
+/.playwright-cli/
+/test-results/
+/playwright-report/
+/playwright/.cache/
+
+# Local environment files and logs
+.env
+.env.*
+!.env.example
+*.log
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db
+
+# .kiro/ contains project source and must remain tracked.

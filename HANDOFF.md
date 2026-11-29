@@ -1,6 +1,6 @@
 # Last Copy handoff
 
-Status 2026-11-27: Codex and AGY completed LC-05 local persistence, export and replay checks. Chromium and Firefox reopened Cedar Street and matched the business digest twice with L-1020 held. LC-06 product polish and proof is next. Kiro and Git remain deferred. See the [LC-05 gate](docs/proof/gates/lc-05.md) and the [build log](docs/proof/build-log.md).
+Status 2026-11-27: LC-06 UI and automated verification are complete. LC-07 local baseline, submission materials and the NVDA walkthrough are recorded. The local follow-up fixed stale verification status and mirrored report intake. The owner-run viewer check is pending. The user reports Git is initialized and has deferred commits, Kiro use and publication. See the [LC-06 gate](docs/proof/gates/lc-06.md) and [LC-07 local gate](docs/proof/gates/lc-07-local.md).
 
 ## Product decision
 
@@ -62,8 +62,14 @@ Open the Cedar Street fixture and trace a row to its source bytes. Resolve an al
 | Check | Owner task |
 |---|---|
 | Kiro sign-in, models and credits from the user's region | Human actions, LC-01 A |
-| Windows-native Firefox worker execution | The launcher exited before loading a page; LC-05 verified Firefox on local Ubuntu/WSL |
-| Product polish, proof and accessibility checks | LC-06 |
-| Whether common spreadsheet apps hide deleted rows or memos when opening DBF files | LC-07 baseline |
+| Windows-native Firefox | Direct and Playwright startup retests exited before navigation. Ubuntu/WSL Firefox passed both worker profiles and Cedar Street replay. [LC-07 local gate](docs/proof/gates/lc-07-local.md) |
+| Independent hero timing | Three uncoached people still need to complete the [viewer test](docs/proof/viewer-test.md). The [NVDA walkthrough](docs/proof/accessibility.md#windows-screen-reader-walkthrough) passed 11 checkpoints. |
+| Counterbalanced participant baseline | [Protocol and score sheet](docs/proof/participant-baseline.md) ready. The builder comparison is recorded in [results](docs/proof/results.md). |
+| Deployment, clean-profile live verification, public repository, public video and Devpost filing | See the [owner launch checklist](docs/launch-checklist.md) for access, approvals and actual Kiro evidence. |
 
 
+
+
+The [native browser retest](docs/proof/gates/lc-07-native-browser.md) records the Windows Firefox startup results and the NVDA foreground handoff for a full latest-build rerun.
+
+The [LC-07 closeout](docs/proof/gates/lc-07-closeout.md) records full Visual FoxPro portability, the refreshed local recording, and the remaining human and Windows runtime checks. The permitted builder baseline is complete.

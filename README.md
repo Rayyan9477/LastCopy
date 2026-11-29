@@ -6,7 +6,7 @@ Kiroween 2026, Resurrection category. A community tool library has retired its o
 
 **18 = 18. Not done.** In the demo the report and the register both count 18 open loans, and Last Copy still labels the release *Reviewed with holds*: one loan the old report could never see is still unaccounted for.
 
-Status on 2026-11-27: LC-02 through LC-05 passed local checks. Cedar Street reached 18 accepted loans with L-1020 held, then saved, reopened, and replayed with the same business digest in Chromium and Firefox. See the [LC-05 gate](docs/proof/gates/lc-05.md) and [handoff](HANDOFF.md).
+Status on 2026-11-27: LC-06 UI, accessibility checks and build proof are implemented. The LC-07 builder baseline, local walkthrough and submission draft are available. The recorded Cedar Street run reaches 18 accepted loans with L-1020 held. See the [LC-07 local closeout](docs/proof/gates/lc-07-closeout.md), [baseline](docs/proof/results.md), and [handoff](HANDOFF.md).
 
 ## Start here
 
@@ -24,6 +24,17 @@ Status on 2026-11-27: LC-02 through LC-05 passed local checks. Cedar Street reac
 | [DESIGN.md](DESIGN.md) | Workbench, treatments, states, keyboard, print |
 | [CONSULTATION.md](CONSULTATION.md) | AGY consultations and dispositions |
 
+## Repository layout
+
+- `src/` — browser application, grouped by domain, evidence, formats, persistence, UI and workers.
+- `tests/` — domain, format, browser and end-to-end checks.
+- `fixtures/` — synthetic source archives and their answer key.
+- `tools/` — fixture generation, baseline measurement and proof utilities.
+- `docs/` — project evidence, gates, submission materials and demo assets.
+- `references/` — retained consultation briefs and review responses.
+- Root Markdown files — product contracts, architecture, handoff and implementation plan.
+- Local/generated output — `.venv/`, `node_modules/`, `dist/`, `.playwright-cli/` and `test-results/`; new files in these folders are ignored.
+
 ## Run the local workbench
 
 From the project root:
@@ -33,7 +44,7 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-Choose **Open Cedar Street demo**. Review the field mappings, confirm the case scope and printed scope, then check and confirm the control lines. **Prepare comparison** opens reconciliation. Inspect the physical rows and printed evidence, choose each outcome, preview the counts, then commit. The sample and decision history are available in the review. Use **Download case file** for a portable save or opt into browser autosave. Use **Open saved case** to reattach the exact originals and continue. **Release** builds the typed register, exceptions, print sheets and manifest. Use **Verify release** to check the ZIP and replay it with the same originals.
+Choose **Open Cedar Street demo**. Review the field mappings, confirm the case scope and printed scope, then check and confirm the control lines. **Prepare comparison** opens reconciliation. Inspect the physical rows and printed evidence, choose each outcome, preview the counts, then commit. The sample and decision history are available in the review. Use **Download case file** for a portable save or opt into browser autosave. Use **Open saved case** to reattach the exact originals and continue. **Print verification sheet** opens the current sample and shelf-check instructions. **Release** builds the typed register, exceptions, print sheets and manifest. Use **Verify release** to check the ZIP and replay it with the same originals. **Proof** lists results for builds measured by the fixture and browser suites.
 
 ```powershell
 npm.cmd run typecheck
@@ -71,6 +82,7 @@ Verified on 2026-11-25 against the [official rules](https://kiroween.devpost.com
 
 ## Disclosure
 
-The planning documents were written between Nov 21 and Nov 25, 2026, inside the submission period, with help from Claude Code and AGY CLI. Implementation uses Kiro, Codex CLI and AGY CLI; `docs/proof/build-log.md` records which tool did what. Third-party libraries are listed in `docs/proof/dependencies.md` once pinned.
+The planning documents were written between Nov 21 and Nov 25, 2026, inside the submission period, with help from Claude Code and AGY CLI. Codex and AGY CLI handled the recorded local implementation and review. Kiro work is deferred. See [the build log](docs/proof/build-log.md). Third-party libraries are listed in `docs/proof/dependencies.md` once pinned.
+
 
 

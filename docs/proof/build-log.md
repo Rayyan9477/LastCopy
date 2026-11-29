@@ -59,3 +59,35 @@ Cedar Street reached 16 → 17 → 18 accepted in Chrome. All 18 printed rows ma
 AGY reviewed the persistence contract and later audited the implementation. Codex addressed lock release on conflicts, serialized deletion, storage-head isolation, portable case lineage and unique evidence-backed report explanations. Code is in src/persistence, src/export, src/verify and the release and verify UI. Exact dependencies fflate 0.8.3 and Playwright 1.65.1 are pinned. The build fingerprint binds local source, dependency-lock and bundled fixture bytes.
 
 Typecheck, 91 tests and Vite build passed. Chromium 159 closed a tab with a pending IndexedDB write, recovered the last complete revision, and exercised read-only contention and quota fallback. The generated print artifacts passed A4 and Letter page checks. Chromium and Firefox each saved or reopened the Cedar Street case, verified the matching release and reproduced the business digest twice with L-1020 held. Both engines recorded zero post-load HTTP and WebSocket requests in the app journey. Approved fixtures were unchanged. See the [LC-05 gate](gates/lc-05.md).
+
+## 2026-11-27 · LC-06 UI and proof
+
+**Tools** Codex, AGY CLI, Chromium and Firefox via Playwright, and axe-core 4.14.0. Codex implemented responsive review panes, keyboard focus and decision actions, a held-loan summary with print preview, synthetic paced intake, and a build-matched proof page. AGY reviewed focus, responsive navigation, print and proof. Automated accessibility, actual 200% zoom, keyboard review through replay and slow-read cancel/retry passed. Fixture and browser evidence is in measured.json. Independent viewer timings and manual assistive-technology checks are still open. The Kiro evidence is deferred. [LC-06 evidence](gates/lc-06.md)
+
+## 2026-11-27 · LC-07 local materials
+
+Measured a builder-assisted baseline using Excel 16.0 and the same-shape mirrored Profile A inputs. Excel exposed 23 physical loans and 30 catalogue rows. Last Copy accounted for all 24 loans and 32 catalogue rows. Both reviews held the orphan. Recorded and decoded an 83.48-second local demo and wrote English captions. Drafted the Devpost copy and recorded AGY's consultation. The user reports Git is initialized and requested no commits. Publication and submission are pending authorization and Kiro evidence. [Baseline](results.md) · [Submission draft](../submission.md)
+
+
+## 2026-11-27 · LC-07 screen-reader and launch handoff
+
+Codex ran NVDA 2026.3.1 with headed Chromium 159, reviewed its emitted speech and corrected missed decision and replay announcements. The final run passed all 11 speech checkpoints and replay still held L-1020. Typecheck, 91 unit tests, both browser replay runs and the populated proof-page axe check passed on the updated build. AGY CLI reviewed the walkthrough and viewer protocol. The three independent viewer observations and external launch remain pending. [Accessibility results](accessibility.md) · [Viewer test](viewer-test.md) · [Launch checklist](../launch-checklist.md)
+
+
+## 2026-11-27 · LC-07 local verification follow-up
+
+Codex changed the release verifier, original-file picker and printed report proposals. Two focused regressions failed before the fixes. The release journey now verifies changed expectation, bundle and original rejection followed by exact retry and byte-identical case reopening. The mirrored report and original Visual FoxPro archive passed normal Chromium file intake. WSL Firefox passed both profiles' worker cancel/retry and release replay with L-1020 held. Native Windows Firefox still exited before navigation. Typecheck, 92 Vitest tests, fixture reproduction, Chromium keyboard and axe checks, and the build-bound proof page passed. The previous NVDA run remains the speech receipt. AGY CLI reviewed the local scope and independent participant protocol. [Local gate](gates/lc-07-local.md)
+
+
+## 2026-11-27 · LC-07 NVDA and native Firefox retry
+
+Codex updated `tests/e2e/screen-reader.mjs` and `tests/e2e/nvda-keys.ps1` to wait for the exact test window before startup and guard all native input. Six NVDA checkpoints passed on the latest preview before foreground focus was lost. The final focus wait expired. The full 11-checkpoint result stays bound to the previous build. Windows Playwright Firefox and verified stock Firefox 161.0 via geckodriver 0.37.1 exited before navigation. AGY CLI reviewed the focus handoff and Firefox isolation. Production source and the build fingerprint stayed the same. [Runtime record](gates/lc-07-native-browser.md)
+
+
+## 2026-11-27 · LC-07 local closeout
+
+Codex extended `tests/e2e/local-cases.mjs` to exercise the full Visual FoxPro release flow in Windows Chromium and WSL Firefox. Both reopened the same portable case byte for byte, rejected one altered FPT, replayed twice with 18 accepted and L-1020 held, and matched the business digest with zero post-load requests. Codex refreshed the `tests/e2e/demo-video.mjs` recording and verified all 2,089 frames, 83.56 seconds of video and 11 English captions. Typecheck, 92 Vitest tests, the 69-file answer key and reproduction of 70 inputs passed. AGY CLI reviewed the claims from the browser test. The NVDA focus wait timed out before startup and headed Windows Firefox exited before navigation. [Local closeout](gates/lc-07-closeout.md)
+
+## 2026-11-29 · Repository organization and ignore rules
+
+**Tool:** Copilot SDK in VS Code, PowerShell. **Task:** Repository hygiene; no milestone spec. Added the root `.gitignore` for local dependencies, build output, Python caches, browser artifacts, test output and local environment files. Added a concise repository map to the README. Existing paths already follow the project's source, test, fixture, tool and evidence boundaries, so no files were moved. Historical tracked outputs and the existing working-tree changes were left untouched; no files were staged or committed. TypeScript typecheck passed, and ignore-rule checks confirmed generated paths are ignored, `.env.example` is allowed, and `.kiro/` is not ignored.
