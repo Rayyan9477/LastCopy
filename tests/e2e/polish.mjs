@@ -204,7 +204,7 @@ try {
   await audit(page, 'verify integrity');
   await keyButton(page, 'Use Cedar Street originals');
   await page.getByRole('heading', { name: '✓ Replay matched' }).waitFor();
-  assert.match(await page.getByRole('status').filter({ hasText: 'Replay matched' }).innerText(), /L-1020 held/u);
+  assert.match(await page.getByRole('region', { name: 'Replay result' }).innerText(), /L-1020 held/u);
   await audit(page, 'verify replay');
   assert.deepEqual(observed.errors, []);
   assert.deepEqual(observed.network, []);
@@ -216,6 +216,7 @@ try {
   console.log('Keyboard-only Cedar Street save, restore and replay passed with L-1020 held. ' + scans.length + ' axe scans, 0 serious/critical.');
   console.log('Real 200% zoom ' + zoom.baselineWidth + ' → ' + zoom.width + ' CSS px; no horizontal page overflow.');
 } finally { await context.close(); }
+
 
 
 

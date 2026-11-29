@@ -88,7 +88,13 @@ export function App() {
   }
 
   return <>
-    <a className="skip-link" href="#workbench">Skip to workbench</a>
+    <a className="skip-link" href="#workbench" onClick={(event) => {
+      const target = [...document.querySelectorAll<HTMLElement>('#workbench main')].find((element) => element.getClientRects().length > 0);
+      if (!target) return;
+      event.preventDefault();
+      target.tabIndex = -1;
+      target.focus();
+    }}>Skip to workbench</a>
     <header className="masthead">
       <div className="masthead-inner">
         <div className="brand"><span className="archive-mark" aria-hidden="true"></span><span>Last Copy</span></div>
@@ -113,6 +119,7 @@ export function App() {
     </div>
   </>;
 }
+
 
 
 

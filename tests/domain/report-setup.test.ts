@@ -34,6 +34,16 @@ it('extracts the 18 exact Cedar Street loans and the total from the real PDF', a
   } finally { await report.destroy(); }
 });
 
+it('proposes rows from the same printed template with relabelled tool and member IDs', () => {
+  const text = 'L-2007 Q-007 Cordless drill 18V N-0007 02/04/2026';
+  const { proposals } = parseControlProposals([{ text, page: 1, region: area }], 'mirror-report');
+  expect(proposals).toEqual([
+    expect.objectContaining({ kind: 'loan', loanId: 'L-2007', item: 'Q-007', issueDate: '2026-04-02',
+      method: 'text-layer', reportHash: 'mirror-report', page: 1, region: area }),
+  ]);
+  expect(proposals[0]).not.toHaveProperty('confirmedBy');
+});
+
 it.each([['V1', 1, 'MAIN'], ['V4', 19, 'ANNEX']])('passes %s evidence and its printed scope to the readiness domain', async (variant, total, branch) => {
   const report = await readReport(reportFile(`variants/${variant}`));
   try {

@@ -156,6 +156,7 @@ function ReviewView({ base, run, journal, actor, setActor, report, readOnly, com
   const [preview, setPreview] = useState<{ run: ReviewRun; journal: Journal; head: Journal; basis: ReviewBase }>();
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [announcement, setAnnouncement] = useState('');
   const [busy, setBusy] = useState(false);
   const sorted = [...run.issues].sort((a, b) => Number(active(b) && b.code === 'ORPHAN_LOAN') - Number(active(a) && a.code === 'ORPHAN_LOAN')
     || Number(active(b)) - Number(active(a)));
@@ -179,7 +180,7 @@ function ReviewView({ base, run, journal, actor, setActor, report, readOnly, com
     if (focusRequest) setFocusRequest(undefined);
   }, [focusRequest, panes.pane, issue?.key]);
 
-  const validate = () => { setError(''); setNotice(''); setPreview(undefined); };
+  const validate = () => { setError(''); setNotice(''); setAnnouncement(''); setPreview(undefined); };
   async function previewChange(change: () => Promise<Journal>) {
     previewOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     validate();
@@ -197,6 +198,7 @@ function ReviewView({ base, run, journal, actor, setActor, report, readOnly, com
       const next = await appendEvidence(base, journal, run, draft);
       if (!await commit(base, journal, next)) throw new Error('The review changed. Enter the evidence again on the current basis.');
       setNotice('Independent evidence recorded.');
+      setAnnouncement('Independent evidence recorded.');
     } catch (error) { setError(message(error)); }
     finally { setBusy(false); }
   }
@@ -286,6 +288,7 @@ function ReviewView({ base, run, journal, actor, setActor, report, readOnly, com
   }
 
   return <div className="review">
+    <p className="sr-only" role="status" aria-atomic="true">{announcement}</p>
     <Summary run={run} base={base} printSheet={printSheet} printing={printing} inspectHold={(key) => {
       if (!filtered.some((entry) => entry.key === key)) setFilter('all');
       chooseIssue(key, true);
@@ -341,7 +344,7 @@ function ReviewView({ base, run, journal, actor, setActor, report, readOnly, com
       </div>} />
     {(error || preview || notice) && <section ref={previewPanel} onKeyDown={handleKeys} tabIndex={-1} className="review-result card" aria-label="Decision preview and status">
       {error && <p className="alert" role="alert">{error}</p>}
-      {notice && <p className="ok" role="status">{notice}</p>}
+      {notice && <p className="ok">{notice}</p>}
       {preview && <div className="preview-result">
         <div><h3>Decision preview</h3>
           <p>Accepted {run.loans.accepted} → {preview.run.loans.accepted} · Historical {run.loans.historical} → {preview.run.loans.historical}
@@ -355,6 +358,7 @@ function ReviewView({ base, run, journal, actor, setActor, report, readOnly, com
             try {
               if (await commit(preview.basis, preview.head, preview.journal)) {
                 setNotice('Decision committed.');
+                setAnnouncement('Decision committed. ' + preview.run.loans.accepted + ' accepted loans. ' + preview.run.loans.held + ' held.');
                 const following = preview.run.issues.find((item) => item.key !== issue?.key && (item.state === 'open' || item.state === 'stale'));
                 setFilter('active');
                 if (following) setSelected(following.key);
@@ -438,7 +442,7 @@ function Summary({ run, base, printSheet, printing, inspectHold }: { run: Review
         <button type="button" className="secondary" disabled={printing} onClick={printSheet}>Print verification sheet</button>
       </div>
     </div>}
-    <div className="register-counts" role="status" aria-atomic="true"><span><strong>Loans at cutover</strong> · {run.loans.accepted} accepted · {run.loans.historical} historical · {run.loans.excluded} excluded · {run.loans.held} held</span>
+    <div className="register-counts"><span><strong>Loans at cutover</strong> · {run.loans.accepted} accepted · {run.loans.historical} historical · {run.loans.excluded} excluded · {run.loans.held} held</span>
       <span><strong>Catalogue</strong> · {run.catalogue.accepted} accepted · {run.catalogue.excluded} excluded · {run.catalogue.held} held</span></div>
     {(scope.controlDate !== scope.cutoverDate || run.rollForward.closedByEvidence.length > 0) && <details className="roll-forward">
       <summary>Roll-forward · {run.rollForward.opening} + {run.rollForward.issued.length} − {run.rollForward.returned.length}{run.rollForward.closedByEvidence.length > 0 && ' − ' + run.rollForward.closedByEvidence.length + ' administrative'} = {run.rollForward.closing}</summary>
@@ -448,6 +452,7 @@ function Summary({ run, base, printSheet, printing, inspectHold }: { run: Review
     {!!run.limits.length && <ul className="review-limits">{run.limits.map((limit) => <li key={limit}>{limit}</li>)}</ul>}
   </section>;
 }
+
 
 
 

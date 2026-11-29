@@ -4,7 +4,7 @@ import type { PositionedTextLine, ReportScope, ControlProposal } from './control
 
 // Only the documented printed template produces automatic proposals. Other reports can be keyed.
 const headingPattern = /^\s*Loans outstanding\s*·\s*Branch\s+([^·]+?)\s*·\s*as at\s+(\d{2}\/\d{2}\/\d{4})\s*$/u;
-const loanPattern = /^\s*(L-\d+)\s+(T-?\d+)\s+.+?\s+M-\d+\s+(\d{2}\/\d{2}\/\d{4})\s*$/u;
+const loanPattern = /^\s*(L-\d+)\s+([A-Z]-?\d+)\s+.+?\s+[A-Z]-\d+\s+(\d{2}\/\d{2}\/\d{4})\s*$/u;
 const totalPattern = /^\s*Loans outstanding:\s*(\d+)\s*$/u;
 const printedDate = { format: 'DD/MM/YYYY' } as const;
 

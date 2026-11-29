@@ -4,8 +4,9 @@ import { roleName } from '../../persistence/case-file.ts';
 import type { OriginalDescriptor, OriginalRole } from '../../persistence/case-basis.ts';
 
 export type OriginalFiles = Partial<Record<OriginalRole, File>>;
-export function OriginalPicker({ originals, busy, action, submit }: {
+export function OriginalPicker({ originals, busy, action, submit, onSelectionChange }: {
   originals: OriginalDescriptor[]; busy: boolean; action: string; submit: (files: OriginalFiles) => void;
+  onSelectionChange?: () => void;
 }) {
   const [files, setFiles] = useState<OriginalFiles>({});
   const [error, setError] = useState('');
@@ -30,6 +31,7 @@ export function OriginalPicker({ originals, busy, action, submit }: {
           <input type="file" disabled={busy} aria-label={'Choose ' + roleName(source).toLowerCase()} onChange={(event) => {
             const file = event.target.files?.[0];
             setFiles((previous) => ({ ...previous, [source.role]: file }));
+            onSelectionChange?.();
           }} /></label>
         {files[source.role] && <p className="muted">Selected {files[source.role]!.name}</p>}
       </div>)}</div>

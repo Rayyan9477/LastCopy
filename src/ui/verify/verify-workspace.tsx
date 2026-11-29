@@ -16,11 +16,26 @@ export function VerifyWorkspace() {
   const [expectedId, setExpectedId] = useState('');
   const [release, setRelease] = useState<VerifiedRelease>();
   const [replayed, setReplayed] = useState('');
+  const [announcement, setAnnouncement] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const heldLabels = release?.records.loans.filter(({ disposition }) => disposition === 'held').map((row) => row.loanId ?? row.key) ?? [];
+  const heldSummary = heldLabels.length === 0 ? 'No loans held.'
+    : heldLabels.length <= 3 ? heldLabels.join(', ') + ' held.'
+      : heldLabels.length + ' loans held, including ' + heldLabels.slice(0, 3).join(', ') + '.';
+  function clearReplay() {
+    setReplayed('');
+    setAnnouncement('');
+    setError('');
+  }
+  function clearVerification() {
+    setRelease(undefined);
+    clearReplay();
+  }
   async function check() {
     const expected = expectedId.trim().toLowerCase();
-    setBusy(true); setError(''); setRelease(undefined); setReplayed('');
+    setBusy(true);
+    clearVerification();
     try {
       if (expected && !isHash(expected)) throw new Error('Enter a 64-character release ID.');
       if (selected.reduce((size, file) => size + file.size, 0) > bundleLimit) throw new Error('The selected release exceeds 200 MiB.');
@@ -33,26 +48,38 @@ export function VerifyWorkspace() {
         const files = Object.fromEntries(await Promise.all(selected.map(async (file) => [file.name, new Uint8Array(await file.arrayBuffer())])));
         setRelease(await verifyReleaseFiles(files as ReleaseFiles, expected || undefined));
       }
+      setAnnouncement('Integrity passed.');
     } catch (error) { setError(error instanceof Error ? error.message : 'Release integrity could not be verified.'); }
     finally { setBusy(false); }
   }
   async function replay(files: OriginalFiles) {
     if (!release) return;
-    setBusy(true); setError(''); setReplayed('');
-    try { setReplayed((await replayRelease(release, files, browserIntake)).businessDigest); }
+    setBusy(true);
+    clearReplay();
+    try {
+      setReplayed((await replayRelease(release, files, browserIntake)).businessDigest);
+      setAnnouncement('Replay matched. ' + heldSummary);
+    }
     catch (error) { setError(error instanceof Error ? error.message : 'The release could not be replayed.'); }
     finally { setBusy(false); }
   }
   return <main className="standalone">
+    <p className="sr-only" role="status" aria-atomic="true">{announcement}</p>
     <header className="case-heading"><div><h1>Verify a release</h1><p>Check the exported file hashes. Reattach the originals to replay the review.</p></div></header>
     <section className="card">
       <form className="review-form" onSubmit={(event) => { event.preventDefault(); void check(); }}>
         <label className="file-label">Choose release ZIP or individual files
           <input type="file" multiple disabled={busy} aria-label="Choose release files" onChange={(event) => {
-            setSelected(Array.from(event.target.files ?? [])); setError(''); setRelease(undefined); setReplayed('');
+            setSelected(Array.from(event.target.files ?? []));
+            clearVerification();
           }} /></label>
         <p className="muted">{selected.map(({ name }) => name).filter(hasText).join(', ')}</p>
-        <label>Expected release ID <span className="muted">(optional)</span><input value={expectedId} onChange={(event) => setExpectedId(event.target.value)} maxLength={64} /></label>
+        <label>Expected release ID <span className="muted">(optional)</span>
+          <input value={expectedId} disabled={busy} maxLength={64} onChange={(event) => {
+            setExpectedId(event.target.value);
+            clearVerification();
+          }} />
+        </label>
         <button className="primary" disabled={busy || !selected.length}>Check integrity</button>
       </form>
       {error && <p role="alert" className="alert">{error}</p>}
@@ -66,10 +93,12 @@ export function VerifyWorkspace() {
     </section>
     {release && <section className="card"><h2>Replay with originals</h2>
       {release.basis.app.build !== currentBuild.build ? <p className="alert">Replay requires the recorded build <code>{release.basis.app.build}</code>.</p>
-        : <OriginalPicker key={release.releaseId} originals={release.basis.originals} busy={busy} submit={(files) => void replay(files)} action="Replay release" />}
-      {replayed && <div className="verify-result" role="status"><h3>✓ Replay matched</h3><p>Business digest <code>{replayed}</code></p>
-        <p>{release.records.loans.filter(({ disposition }) => disposition === 'held').map((row) => row.loanId ?? row.key).join(', ') || 'No loans'} held</p></div>}
+        : <OriginalPicker key={release.releaseId} originals={release.basis.originals} busy={busy} onSelectionChange={clearReplay}
+          submit={(files) => void replay(files)} action="Replay release" />}
+      {replayed && <div className="verify-result" role="region" aria-label="Replay result"><h3>✓ Replay matched</h3><p>Business digest <code>{replayed}</code></p>
+        <p>{heldSummary}</p></div>}
     </section>}
   </main>;
 }
+
 

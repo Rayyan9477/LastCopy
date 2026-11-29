@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { chromium, firefox } from 'playwright';
-import { unzipSync } from 'fflate';
+import { unzipSync, zipSync } from 'fflate';
 
 export const origin = process.env.LASTCOPY_TEST_URL ?? 'http://127.0.0.1:4187/';
 export const proof = new URL('../../test-results/lc-05/', import.meta.url);
@@ -129,7 +130,7 @@ export async function verifyReplay(page, bundle, runs = 2) {
   for (let n = 0; n < runs; ++n) {
     await click(page, 'Use Cedar Street originals');
     await page.getByRole('heading', { name: '✓ Replay matched' }).waitFor();
-    const result = page.getByRole('status').filter({ hasText: 'Replay matched' });
+    const result = page.getByRole('region', { name: 'Replay result' });
     assert.match(await result.innerText(), /L-1020 held/u);
     assert.ok((await result.innerText()).includes(bundle.manifest.businessDigest));
   }
@@ -235,6 +236,56 @@ async function interruptAndRecover(context, portable) {
   console.log('IndexedDB: closing a tab with an open write retained the last complete revision; simulated quota used portable download fallback.');
 }
 
+
+async function verifyInvalidInputs(context, bundle, savedCase) {
+  const probe = await boot(context);
+  const { page } = probe;
+  const choose = page.getByLabel('Choose release files');
+  const expected = page.getByRole('textbox', { name: /^Expected release ID/u });
+  const integrity = page.getByRole('heading', { name: '✓ Integrity passed' });
+  const replay = page.getByRole('region', { name: 'Replay result' });
+
+  await verifyReplay(page, bundle, 1);
+  await expected.fill('0'.repeat(64));
+  assert.equal(await integrity.count(), 0, 'An edited release ID must invalidate the earlier integrity result');
+  assert.equal(await replay.count(), 0);
+  await click(page, 'Check integrity');
+  await page.getByRole('alert').filter({ hasText: 'manifest.json does not match the expected release ID.' }).waitFor();
+
+  await expected.fill(createHash('sha256').update(bundle.files['manifest.json']).digest('hex'));
+  const changed = bundle.files['loans.jsonl'].slice();
+  changed[10] ^= 1;
+  await choose.setInputFiles({ ...bundle.zip, buffer: Buffer.from(zipSync({ ...bundle.files, 'loans.jsonl': changed }, { level: 0 })) });
+  await click(page, 'Check integrity');
+  await page.getByRole('alert').filter({ hasText: 'loans.jsonl does not match the manifest length or SHA-256.' }).waitFor();
+  assert.equal(await integrity.count(), 0);
+  assert.equal(await replay.count(), 0);
+
+  await choose.setInputFiles(bundle.zip);
+  await click(page, 'Check integrity');
+  await integrity.waitFor();
+  await click(page, 'Use Cedar Street originals');
+  await replay.waitFor();
+  const wrong = Buffer.from(await readFile(fixture('profile-a/TOOLS.DBF')));
+  wrong[128] ^= 1;
+  await page.getByLabel('Choose catalogue table', { exact: true }).setInputFiles({ name: 'changed-tools.DBF', mimeType: 'application/octet-stream', buffer: wrong });
+  assert.equal(await replay.count(), 0, 'Changing a selected original must invalidate the earlier replay result');
+  await click(page, 'Replay release');
+  await page.getByRole('alert').filter({ hasText: /Could not reattach changed-tools\.DBF.+Expected TOOLS\.DBF/u }).waitFor();
+  assert.equal(await replay.count(), 0);
+  await integrity.waitFor();
+  await click(page, 'Use Cedar Street originals');
+  await replay.getByText('L-1020 held.', { exact: true }).waitFor();
+  assert.match(await replay.innerText(), new RegExp(bundle.manifest.businessDigest));
+
+  await attachCase(page, savedCase);
+  const downloadedAgain = await downloaded(page, 'Download case file');
+  assert.deepEqual(downloadedAgain.buffer, savedCase.buffer);
+  clearSurface(probe);
+  await page.close();
+  console.log('Verification: changed expectations, bundle bytes and originals were rejected. Valid retry and saved case bytes matched.');
+}
+
 async function browserJourney(kind) {
   const engine = kind === 'chromium' ? chromium : firefox;
   const browser = await engine.launch({ headless: true, ...(kind === 'chromium' && process.env.LASTCOPY_CHROME_CHANNEL ? { channel: process.env.LASTCOPY_CHROME_CHANNEL } : {}) });
@@ -273,7 +324,10 @@ async function browserJourney(kind) {
     await verifyReplay(primary.page, replayed);
     await primary.page.screenshot({ path: fileURLToPath(new URL(kind + '-replay.png', proof)), fullPage: true });
     clearSurface(primary);
-    if (kind === 'chromium') await interruptAndRecover(context, caseFile);
+    if (kind === 'chromium') {
+      await verifyInvalidInputs(context, replayed, caseFile);
+      await interruptAndRecover(context, caseFile);
+    }
     await writeFile(new URL(kind + '-metrics.json', proof), JSON.stringify({
       engine: kind === 'chromium' ? 'Chromium' : 'Firefox', version: browser.version(), build: replayed.manifest.app.build,
       replayed: 2, businessDigest: replayed.manifest.businessDigest, requests: primary.network.length, held: ['L-1020'],
@@ -289,3 +343,4 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     await browserJourney(browser);
   }
 }
+
