@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { ControlProposal, Region } from '../../evidence/control-lines.ts';
 import { ReportView } from './report-view.tsx';
@@ -17,7 +17,8 @@ function ScopePanel({ setup }: { setup: Setup }) {
         <label>Cutover date<input type="date" value={setup.scope.cutoverDate}
           onChange={(event) => setup.setCaseScope({ ...setup.scope, cutoverDate: event.target.value })} /></label>
       </div>
-      <button className="secondary" disabled={!setup.validScope || setup.scopeConfirmed} onClick={setup.confirmScope}>
+      <button className="secondary" disabled={!setup.validScope} aria-disabled={setup.scopeConfirmed || undefined}
+        onClick={() => { if (!setup.scopeConfirmed) setup.confirmScope(); }}>
         {setup.scopeConfirmed ? 'Case scope confirmed' : 'Confirm case scope and dates'}
       </button>
     </fieldset>
@@ -28,7 +29,8 @@ function ScopePanel({ setup }: { setup: Setup }) {
         <label>Printed control date<input type="date" value={setup.reportScope.controlDate}
           onChange={(event) => setup.setPrintedScope({ ...setup.reportScope, controlDate: event.target.value })} /></label>
       </div>
-      <button className="secondary" disabled={!setup.validReportScope || setup.reportScopeConfirmed} onClick={setup.confirmReportScope}>
+      <button className="secondary" disabled={!setup.validReportScope} aria-disabled={setup.reportScopeConfirmed || undefined}
+        onClick={() => { if (!setup.reportScopeConfirmed) setup.confirmReportScope(); }}>
         {setup.reportScopeConfirmed ? 'Report scope confirmed' : 'Confirm printed scope'}
       </button>
       {setup.scopeConfirmed && setup.readiness.scopeComparison === 'different' && <p className="alert">
@@ -82,6 +84,7 @@ function ReportEvidence({ setup }: { setup: Setup }) {
   const [page, setPage] = useState(1);
   const [region, setRegion] = useState<Region | null>(null);
   const [selected, setSelected] = useState('');
+  const confirmedCount = useRef<HTMLSpanElement>(null);
   const confirmed = new Set(setup.confirmed.map((item) => item.id));
   const pending = setup.proposals.filter((item) => !confirmed.has(item.id));
   const locate = (line: ControlProposal) => { setPage(line.page); setRegion(line.region); setSelected(line.id); };
@@ -89,7 +92,7 @@ function ReportEvidence({ setup }: { setup: Setup }) {
 
   return <section className="card evidence-card">
     <header className="card-title"><div><h3>Read the printed evidence</h3><p className="filename">{report.name}</p></div>
-      <span className="tag">{setup.confirmed.length} / {setup.proposals.length} confirmed</span>
+      <span ref={confirmedCount} tabIndex={-1} className="tag" role="status">{setup.confirmed.length} / {setup.proposals.length} confirmed</span>
     </header>
     <p className="muted">Use the page to verify each proposed or keyed value.</p>
     {report.notice && <p className="alert">{report.notice}</p>}
@@ -126,7 +129,10 @@ function ReportEvidence({ setup }: { setup: Setup }) {
           </div>}
         {pending.length > 0 && <details className="bulk-confirm"><summary>Confirm reviewed lines together</summary>
           <p>Use this after checking every remaining line against its page.</p>
-          <button className="secondary" disabled={!setup.actor.trim()} onClick={() => setup.confirmProposals(pending)}>Confirm all {pending.length} pending lines</button>
+          <button className="secondary" disabled={!setup.actor.trim()} onClick={() => {
+            setup.confirmProposals(pending);
+            confirmedCount.current?.focus();
+          }}>Confirm all {pending.length} pending lines</button>
         </details>}
       </div>
     </div>

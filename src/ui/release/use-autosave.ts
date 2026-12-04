@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { deleteStored, RevisionConflict, saveRevision, storedHead } from '../../persistence/autosave.ts';
 import type { StoredHead } from '../../persistence/autosave.ts';
+import { continuesCase } from '../../persistence/case-file.ts';
 import type { CaseDocument } from '../../persistence/case-file.ts';
 import { acquireCase } from '../../persistence/lock.ts';
 import type { CaseLease } from '../../persistence/lock.ts';
 
 const message = 'Browser autosave is unavailable. Download the case file to keep your review.';
-export function useAutosave(caseId: string, active: boolean, reopenStored: boolean, revision: { current: CaseDocument | undefined }) {
+export function useAutosave(caseId: string, active: boolean, reopenStored: boolean, opening?: CaseDocument) {
   const lease = useRef<CaseLease | undefined>(undefined);
   const enabled = useRef(reopenStored);
   const head = useRef<StoredHead | null>(null);
+  const lineage = useRef({ caseId, opening, browserDigest: undefined as string | undefined });
   const pending = useRef<Promise<void> | undefined>(undefined);
   const [locking, setLocking] = useState(true);
   const [readOnly, setReadOnly] = useState(false);
@@ -31,6 +33,10 @@ export function useAutosave(caseId: string, active: boolean, reopenStored: boole
 
   useEffect(() => {
     let open = true;
+    if (lineage.current.caseId !== caseId || lineage.current.opening !== opening) {
+      lineage.current = { caseId, opening, browserDigest: undefined };
+    }
+    const opened = lineage.current;
     head.current = null;
     setLocking(active);
     setReadOnly(false);
@@ -42,9 +48,12 @@ export function useAutosave(caseId: string, active: boolean, reopenStored: boole
         if (next.state === 'writer') {
           const latest = await storedHead(caseId);
           if (open) {
-            const opening = revision.current;
             head.current = latest;
-            if (opening && latest && latest.digest !== opening.caseDigest && latest.revision >= opening.revision) fail(new RevisionConflict());
+            const continuesBrowser = !latest || (opened.browserDigest === undefined
+              ? !!opening && continuesCase(opening, latest)
+              : latest.digest === opened.browserDigest);
+            if (continuesBrowser) opened.browserDigest = latest?.digest;
+            else fail(new RevisionConflict('This browser has a different saved revision for this case. Open the browser copy or reopen the file as a separate case.'));
           }
         } else if (next.state === 'unavailable' && open) fail(undefined);
       } catch (error) {
@@ -62,15 +71,20 @@ export function useAutosave(caseId: string, active: boolean, reopenStored: boole
         else currentLease.release();
       }
     };
-  }, [active, caseId]);
+  }, [active, caseId, opening]);
 
   async function persist(doc: CaseDocument) {
     const current = lease.current;
     if (readOnly || !current || current.state === 'read-only') throw new Error('This case is read-only in this tab.');
     if (!enabled.current || current.state !== 'writer' || head.current?.digest === doc.caseDigest) return;
     if (pending.current) throw new Error('Wait for the current browser save to finish.');
+    const opened = lineage.current;
     pending.current = (async () => {
-      try { const saved = await saveRevision(doc, head.current, current); if (lease.current === current) head.current = saved; }
+      try {
+        const saved = await saveRevision(doc, head.current, current);
+        opened.browserDigest = saved.digest;
+        if (lease.current === current) head.current = saved;
+      }
       catch (error) {
         if (lease.current === current) fail(error);
         if (error instanceof RevisionConflict) throw error;
@@ -92,9 +106,11 @@ export function useAutosave(caseId: string, active: boolean, reopenStored: boole
   async function erase() {
     const current = lease.current;
     if (!current || current.state !== 'writer' || readOnly || pending.current) return;
+    const opened = lineage.current;
     pending.current = (async () => {
       try {
         await deleteStored(caseId, head.current, current);
+        opened.browserDigest = undefined;
         if (lease.current !== current) return;
         head.current = null;
         enabled.current = false;
@@ -108,7 +124,8 @@ export function useAutosave(caseId: string, active: boolean, reopenStored: boole
     finally { pending.current = undefined; }
   }
 
-  return { locking, readOnly, autoSave, error, persist, choose, erase, hasStored: head.current !== null };
+  const acquiring = locking || (active && !lease.current && !readOnly && !error);
+  return { locking: acquiring, readOnly, autoSave, error, persist, choose, erase, hasStored: head.current !== null };
 }
 
 

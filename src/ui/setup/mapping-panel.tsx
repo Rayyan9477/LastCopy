@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { locateMappedField } from '../../domain/mapping.ts';
+import { centuryPivotRange, locateMappedField } from '../../domain/mapping.ts';
 import type { CharacterDatePolicy, TableMapping } from '../../domain/mapping.ts';
 import { compareDatePolicies } from '../../domain/policy-evidence.ts';
 import { declaredCodePage } from '../../formats/codepages/index.ts';
@@ -75,11 +75,12 @@ function MappingCard({ setup, mapping, source }: { setup: Setup; mapping: TableM
     </header>
     <div className="field-grid">{(mapping.role === 'loans' ? loanColumns : catalogueColumns).map((purpose) => {
       const isDate = purpose === 'issueDate' || purpose === 'returnDate';
+      const optional = purpose === 'displayLabel' || (mapping.role === 'catalogue' && purpose === 'branch');
       return <label key={purpose}>{purposes[purpose]}<select aria-label={`${role} ${purposes[purpose].toLowerCase()}`}
         value={columns[purpose] ?? ''} onChange={(event) => setup.setMapping({
-          ...mapping, fields: { ...mapping.fields, [purpose]: purpose === 'displayLabel' && !event.target.value ? undefined : event.target.value },
+          ...mapping, fields: { ...mapping.fields, [purpose]: optional && !event.target.value ? undefined : event.target.value },
         } as TableMapping)}>
-        <option value="">{purpose === 'displayLabel' ? 'Optional' : 'Choose field'}</option>
+        <option value="">{optional ? 'Optional · no column' : 'Choose field'}</option>
         {available.filter((item) => (isDate ? ['C', 'D'] : ['C', 'N', 'I']).includes(item.type)).map((item) =>
           <option key={item.name} value={item.name}>{item.name} ({item.type})</option>)}
       </select></label>;
@@ -99,7 +100,7 @@ function MappingCard({ setup, mapping, source }: { setup: Setup; mapping: TableM
         <label>Character date format<select value={activePolicy?.format ?? ''} onChange={(event) => setPolicy(event.target.value)}>
           <option value="">Choose date format</option>{formats.map((format) => <option key={format}>{format}</option>)}
         </select></label>
-        {activePolicy && 'centuryPivot' in activePolicy && <label>Two-digit year pivot<input type="number" min="0" max="100" required value={Number.isFinite(activePolicy.centuryPivot) ? activePolicy.centuryPivot : ''}
+        {activePolicy && 'centuryPivot' in activePolicy && <label>Two-digit year pivot<input type="number" min={centuryPivotRange.min} max={centuryPivotRange.max} step={1} required value={Number.isFinite(activePolicy.centuryPivot) ? activePolicy.centuryPivot : ''}
           onChange={(event) => setup.setMapping({ ...mapping, characterDatePolicy: { ...activePolicy, centuryPivot: event.target.valueAsNumber } })} /></label>}
         {policyEvidence ? <div className="policy-preview">
           <p><strong>{policyEvidence.invalidDates[0]} invalid</strong> day-first · <strong>{policyEvidence.invalidDates[1]} invalid</strong> month-first</p>

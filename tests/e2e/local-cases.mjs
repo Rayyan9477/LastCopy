@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { readFile, writeFile } from 'node:fs/promises';
 import { chromium, firefox } from 'playwright';
-import { assertGolden, boot, downloaded, release, reviewGolden } from './release.mjs';
+import { assertGolden, assertReplayReceipt, boot, downloaded, release, replayReceiptLabel, reviewGolden } from './release.mjs';
 
 const project = new URL('../../', import.meta.url);
 const source = (path) => fileURLToPath(new URL(path, project));
@@ -55,6 +55,8 @@ async function finishProfileB(savedFile) {
     await page.getByLabel('Choose release files').setInputFiles(bundle.zip);
     await click('Check integrity');
     await page.getByRole('heading', { name: '✓ Integrity passed' }).waitFor();
+    const receiptButton = page.getByRole('button', { name: replayReceiptLabel, exact: true });
+    assert.equal(await receiptButton.count(), 0);
 
     const alteredMemo = await readFile(source(cases[0].root + 'profile-b/TOOLS.FPT'));
     alteredMemo[alteredMemo.length - 1] ^= 1;
@@ -62,15 +64,21 @@ async function finishProfileB(savedFile) {
     await click('Replay release');
     await page.getByRole('alert').filter({ hasText: /Could not reattach changed\.FPT.*Expected TOOLS\.FPT/u }).waitFor();
     assert.equal(await page.getByRole('region', { name: 'Replay result' }).count(), 0);
+    assert.equal(await receiptButton.count(), 0);
     await page.locator('main.standalone:visible .original-picker').getByLabel('Choose catalogue memo', { exact: true }).setInputFiles(source(cases[0].root + 'profile-b/TOOLS.FPT'));
 
+    let receiptBytes;
     for (let index = 0; index < 2; index++) {
       await click('Replay release');
       const replay = page.getByRole('region', { name: 'Replay result' });
       await replay.getByText('L-1020 held.', { exact: true }).waitFor();
       assert.match(await replay.innerText(), new RegExp(bundle.manifest.businessDigest, 'u'));
       replays.push(bundle.manifest.businessDigest);
+      const next = await assertReplayReceipt(page, bundle);
+      if (receiptBytes) assert.deepEqual(next, receiptBytes);
+      receiptBytes = next;
     }
+    await writeFile(new URL('profile-b-' + engineName + '-replay-receipt.json', results), receiptBytes);
     assert.deepEqual(network, []);
     assert.deepEqual(errors, []);
     const receipt = {
@@ -82,6 +90,7 @@ async function finishProfileB(savedFile) {
       const known = JSON.parse(await readFile(receiptPath('chromium'), 'utf8'));
       assert.equal(receipt.build, known.build);
       assert.equal(receipt.businessDigest, known.businessDigest);
+      assert.deepEqual(receiptBytes, await readFile(new URL('profile-b-chromium-replay-receipt.json', results)));
     }
     const json = JSON.stringify(receipt, null, 2) + '\n';
     await writeFile(receiptPath(engineName), json);

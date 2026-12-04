@@ -40,7 +40,9 @@ it('recognizes a DBT terminator immediately after the configured payload cap', (
   expect(openMemo('dbt', data, 4).read(1)).toMatchObject({
     status: 'read', byteStart: 512, bytes: Uint8Array.of(65, 66, 67, 68), terminatorBytes: 2,
   });
-  expect(openMemo('dbt', data, 3).read(1)).toMatchObject({ status: 'invalid', code: 'MEMO_TERMINATOR_ABSENT' });
+  // At the cap with unread bytes remaining, the scan cannot tell: limited, not malformed.
+  expect(openMemo('dbt', data, 3).read(1)).toMatchObject({ status: 'limited', code: 'MEMO_PAYLOAD_LIMITED' });
+  expect(openMemo('dbt', data, 3).read(1)).not.toHaveProperty('bytes');
   expect(openMemo('dbt', data, 4).read(2)).toMatchObject({ status: 'invalid', code: 'MEMO_POINTER_OUT_OF_RANGE' });
 });
 
@@ -57,7 +59,7 @@ it.each([1, 64, 128])('reads FPT with block size %i and a nonzero backing offset
   expect(openMemo('fpt', data, 3).read(firstBlock)).toMatchObject({
     status: 'read', byteStart: 520, bytes: Uint8Array.of(65, 66, 67),
   });
-  expect(openMemo('fpt', data, 2).read(firstBlock)).toMatchObject({ status: 'invalid', code: 'MEMO_BLOCK_INVALID' });
+  expect(openMemo('fpt', data, 2).read(firstBlock)).toMatchObject({ status: 'limited', code: 'MEMO_PAYLOAD_LIMITED' });
   expect(openMemo('fpt', data, 3).read(firstBlock - 1)).toMatchObject({ status: 'invalid', code: 'MEMO_POINTER_OUT_OF_RANGE' });
 });
 
@@ -75,6 +77,160 @@ it('retains deleted and malformed records with embedded EOF-like payload bytes',
   expect(result.diagnostics).toContainEqual(expect.objectContaining({
     code: 'INVALID_DELETION_BYTE', locator: expect.objectContaining({ recordOrdinal: 2 }),
   }));
+});
+
+// C6/C7: memo pointer and payload-cap behavior.
+const dbtData = (payloadBytes: number, terminated: boolean, extra = 0) => {
+  // Block 1 starts at 512; header next-free covers the whole file.
+  const data = new Uint8Array(512 + payloadBytes + (terminated ? 1 : 0) + extra);
+  new DataView(data.buffer).setUint32(0, Math.ceil(data.length / 512), true);
+  data.fill(0x41, 512, 512 + payloadBytes);
+  if (terminated) data[512 + payloadBytes] = 0x1a;
+  return data;
+};
+const fptData = (payloadBytes: number, declared: number, blockSize = 64, type = 1) => {
+  const data = new Uint8Array(512 + 8 + payloadBytes);
+  const view = new DataView(data.buffer);
+  view.setUint32(0, Math.ceil(data.length / blockSize));
+  view.setUint16(6, blockSize);
+  view.setUint32(512, type);
+  view.setUint32(516, declared);
+  data.fill(0x41, 520);
+  return { data, block: 512 / blockSize };
+};
+
+it('reads a DBT memo of exactly the cap and limits one byte over it when more source remains', () => {
+  const exact = dbtData(64 * 1024, true);
+  expect(openMemo('dbt', exact, 64 * 1024).read(1)).toMatchObject({ status: 'read', terminatorBytes: 1 });
+  const over = dbtData(64 * 1024 + 1, true);
+  expect(openMemo('dbt', over, 64 * 1024).read(1)).toEqual({
+    status: 'limited', code: 'MEMO_PAYLOAD_LIMITED', detail: expect.any(String),
+  });
+});
+
+it('limits a valid oversize DBT and an unterminated DBT with unsearched bytes, without payload or position', () => {
+  for (const data of [dbtData(70_000, true), dbtData(70_000, false)]) {
+    const result = openMemo('dbt', data, 64 * 1024).read(1);
+    expect(result).toMatchObject({ status: 'limited', code: 'MEMO_PAYLOAD_LIMITED' });
+    expect(result).not.toHaveProperty('bytes');
+    expect(result).not.toHaveProperty('byteStart');
+  }
+  // Raising the cap reads the same valid memo.
+  expect(openMemo('dbt', dbtData(70_000, true), 70_000).read(1)).toMatchObject({ status: 'read', byteStart: 512 });
+});
+
+it('keeps a small unterminated DBT malformed when every available byte was searched', () => {
+  expect(openMemo('dbt', dbtData(10, false), 64 * 1024).read(1)).toMatchObject({
+    status: 'invalid', code: 'MEMO_TERMINATOR_ABSENT',
+  });
+  // Cap 4 plus the terminator slot covers all 5 available bytes, so nothing is left unread.
+  expect(openMemo('dbt', dbtData(5, false), 4).read(1)).toMatchObject({ status: 'invalid', code: 'MEMO_TERMINATOR_ABSENT' });
+  expect(openMemo('dbt', dbtData(6, false), 4).read(1)).toMatchObject({ status: 'limited' });
+});
+
+it('limits a physically contained oversize FPT payload and rejects truncated or mistyped blocks first', () => {
+  const contained = fptData(70_000, 70_000);
+  const limited = openMemo('fpt', contained.data, 64 * 1024).read(contained.block);
+  expect(limited).toMatchObject({ status: 'limited', code: 'MEMO_PAYLOAD_LIMITED' });
+  expect(limited).not.toHaveProperty('bytes');
+  expect(openMemo('fpt', contained.data, 70_000).read(contained.block)).toMatchObject({ status: 'read' });
+
+  const truncated = fptData(100, 70_000);
+  expect(openMemo('fpt', truncated.data, 64 * 1024).read(truncated.block)).toMatchObject({
+    status: 'invalid', code: 'MEMO_BLOCK_INVALID',
+  });
+  const wrongType = fptData(70_000, 70_000, 64, 2);
+  expect(openMemo('fpt', wrongType.data, 64 * 1024).read(wrongType.block)).toMatchObject({
+    status: 'invalid', code: 'MEMO_BLOCK_INVALID',
+  });
+});
+
+const profileA = new URL('../../fixtures/golden/cedar-street/profile-a/', import.meta.url);
+const profileB = new URL('../../fixtures/golden/cedar-street/profile-b/', import.meta.url);
+const memoField = (result: ReturnType<typeof adaptDbf>) => result.fields.find((field) => field.type === 'M' && field.supported)!;
+
+it('reads a NUL-filled dBASE memo pointer as blank and keeps mixed NUL bytes malformed', () => {
+  const memo = { kind: 'dbt' as const, sourceSha256: 'memo', bytes: Uint8Array.from(readFileSync(new URL('LOANS.DBT', profileA))) };
+  const original = Uint8Array.from(readFileSync(new URL('LOANS.DBF', profileA)));
+  const baseline = adaptDbf({ bytes: original, role: 'loans', sourceSha256: 'table', memo });
+  const field = memoField(baseline);
+  expect(field.length).toBe(10);
+  expect(baseline.memo?.pairing).toBe('structurally-consistent');
+  const start = baseline.rows[0].byteRange.start + field.offset;
+  const index = baseline.fields.indexOf(field);
+
+  const nul = Uint8Array.from(original);
+  nul.fill(0, start, start + 10);
+  const blank = adaptDbf({ bytes: nul, role: 'loans', sourceSha256: 'table', memo });
+  expect(blank.rows[0].fields[index]).toMatchObject({ state: 'blank' });
+  expect(blank.rows[0].fields[index].diagnosticCodes).toBeUndefined();
+  expect(blank.memo?.pairing).toBe('structurally-consistent');
+  expect(blank.diagnostics).toEqual(baseline.diagnostics.filter((d) => !(d.locator.recordOrdinal === 1 && d.locator.field === field.name)));
+
+  const mixed = Uint8Array.from(original);
+  mixed.fill(0, start, start + 9);
+  mixed[start + 9] = 0x20;
+  const malformed = adaptDbf({ bytes: mixed, role: 'loans', sourceSha256: 'table', memo });
+  expect(malformed.rows[0].fields[index]).toMatchObject({ state: 'malformed', diagnosticCodes: ['VALUE_MALFORMED'] });
+  expect(malformed.memo?.pairing).toBe('inconsistent');
+});
+
+it('keeps the raw pointer of a limited dBASE memo, retains no citation and leaves pairing alone', () => {
+  const memo = { kind: 'dbt' as const, sourceSha256: 'memo', bytes: Uint8Array.from(readFileSync(new URL('LOANS.DBT', profileA))) };
+  const bytes = Uint8Array.from(readFileSync(new URL('LOANS.DBF', profileA)));
+  const baseline = adaptDbf({ bytes, role: 'loans', sourceSha256: 'table', memo });
+  const index = baseline.fields.indexOf(memoField(baseline));
+  const read = baseline.rows.filter((row) => row.fields[index].state === 'memo-unverified');
+  expect(read.length).toBeGreaterThan(0);
+
+  const limited = adaptDbf({ bytes, role: 'loans', sourceSha256: 'table', memo, limits: { maxMemoBytes: 1 } });
+  expect(limited.memo?.pairing).toBe('structurally-consistent');
+  for (const row of read) {
+    const field = limited.rows[row.ordinal - 1].fields[index];
+    expect(field.state).toBe('memo-limited');
+    expect(field.diagnosticCodes).toEqual(['MEMO_PAYLOAD_LIMITED']);
+    expect(field.memo).toBeUndefined();
+    expect(Array.from(field.rawBytes)).toEqual(Array.from(row.fields[index].rawBytes));
+    expect(limited.diagnostics).toContainEqual(expect.objectContaining({
+      code: 'MEMO_PAYLOAD_LIMITED',
+      locator: expect.objectContaining({ role: 'loans', recordOrdinal: row.ordinal, byteRange: field.byteRange }),
+    }));
+  }
+});
+
+it('limits an oversize FPT memo row, keeps other rows usable and still flips pairing on a corrupt pointer', () => {
+  const table = Uint8Array.from(readFileSync(new URL('LOANS.DBF', profileB)));
+  const fpt = Uint8Array.from(readFileSync(new URL('LOANS.FPT', profileB)));
+  const baseline = adaptDbf({ bytes: table, role: 'loans', sourceSha256: 'table', memo: { kind: 'fpt', sourceSha256: 'memo', bytes: fpt } });
+  const index = baseline.fields.indexOf(memoField(baseline));
+  const blockSize = new DataView(fpt.buffer).getUint16(6, false);
+  const start = Math.ceil(fpt.length / blockSize) * blockSize;
+  const grown = new Uint8Array(start + 8 + 70_000);
+  grown.set(fpt);
+  const view = new DataView(grown.buffer);
+  view.setUint32(0, Math.ceil(grown.length / blockSize));
+  view.setUint32(start, 1);
+  view.setUint32(start + 4, 70_000);
+  grown.fill(0x41, start + 8);
+
+  const edited = Uint8Array.from(table);
+  const pointerAt = (row: number) => baseline.rows[row].byteRange.start + memoField(baseline).offset;
+  new DataView(edited.buffer).setUint32(pointerAt(0), start / blockSize, true);
+  const memo = { kind: 'fpt' as const, sourceSha256: 'memo', bytes: grown };
+  const result = adaptDbf({ bytes: edited, role: 'loans', sourceSha256: 'table', memo });
+
+  expect(result.rows[0].fields[index]).toMatchObject({ state: 'memo-limited', diagnosticCodes: ['MEMO_PAYLOAD_LIMITED'] });
+  expect(result.rows[0].fields[index].memo).toBeUndefined();
+  expect(result.memo?.pairing).toBe('structurally-consistent');
+  for (let row = 1; row < baseline.rows.length; row += 1) {
+    expect(result.rows[row].fields[index].state).toBe(baseline.rows[row].fields[index].state);
+  }
+
+  const corrupt = Uint8Array.from(edited);
+  new DataView(corrupt.buffer).setUint32(pointerAt(1), 0xffffffff, true);
+  const flipped = adaptDbf({ bytes: corrupt, role: 'loans', sourceSha256: 'table', memo });
+  expect(flipped.rows[0].fields[index].state).toBe('memo-limited');
+  expect(flipped.memo?.pairing).toBe('inconsistent');
 });
 
 it('bounds field allocations independently of bytes and row count', () => {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import axe from 'axe-core';
 import { chromium } from 'playwright';
@@ -206,6 +206,10 @@ try {
   await page.getByRole('heading', { name: '✓ Replay matched' }).waitFor();
   assert.match(await page.getByRole('region', { name: 'Replay result' }).innerText(), /L-1020 held/u);
   await audit(page, 'verify replay');
+  const receipt = await downloadByKey(page, 'Download replay receipt');
+  assert.deepEqual(JSON.parse(await readFile(receipt, 'utf8')).heldLoans, [
+    { key: 'loans:20', loanId: 'L-1020', nextAction: 'Shelf check T-099.' },
+  ]);
   assert.deepEqual(observed.errors, []);
   assert.deepEqual(observed.network, []);
   const findings = scans.flatMap(({ findings }) => findings);

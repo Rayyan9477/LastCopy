@@ -34,6 +34,7 @@ export function RowCard({ row }: { row: DisposedRow }) {
           <strong>{name}{type === 'M' ? ' · memo pointer' : ''}</strong><code>{hex(row.bytes.subarray(offset, offset + length))}</code>
         </span>)}
       </div>
+      {row.memoLimited && <p>A memo on this row exceeds the 64 KiB read limit. Its pointer bytes remain available above.</p>}
       {row.memo && <div><p>Memo bytes at {row.memo.locator.byteRange.start} · <code>{row.memo.locator.sourceSha256}</code></p>
         <p>{row.memo.text?.slice(0, 1000) || 'No decoded memo text available.'}</p></div>}
     </details>

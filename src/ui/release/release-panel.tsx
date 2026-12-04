@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { ReviewRun } from '../../domain/reconcile.ts';
 import { makeRelease } from '../../export/bundle.ts';
 import type { ReleaseArtifact } from '../../export/bundle.ts';
@@ -12,6 +12,8 @@ export function CaseRelease({ doc, run, vault, disabled }: {
   doc: CaseDocument; run: ReviewRun; vault: ReturnType<typeof useAutosave>; disabled: boolean;
 }) {
   const [error, setError] = useState('');
+  const autosave = useRef<HTMLInputElement>(null);
+  const saveReason = useId();
   const [busy, setBusy] = useState(false);
   const [releases, setReleases] = useState<ReleaseArtifact[]>([]);
   const [copied, setCopied] = useState(false);
@@ -34,18 +36,28 @@ export function CaseRelease({ doc, run, vault, disabled }: {
         setSelected(release.releaseId);
         setCopied(false);
       })}>Release · {run.label}</button></div>
-    {vault.readOnly && <p className="alert" role="status">This case is open for editing in another tab or has a newer saved revision. This tab is read-only.</p>}
     {vault.error && <p className="alert" role="alert">{vault.error}</p>}
     {error && <p className="alert" role="alert">{error}</p>}
     <div className="actions">
       <button type="button" className="secondary" disabled={busy || disabled} onClick={() => void act(() =>
         download(name + '.lastcopy-case.json', encodeCase(doc), 'application/json'))}>Download case file</button>
       {(vault.autoSave || vault.hasStored) && <button type="button" className="quiet" disabled={busy || disabled || vault.locking || vault.readOnly}
-        onClick={() => { if (window.confirm('Delete this browser autosave? Downloaded case files are separate.')) void act(vault.erase); }}>
+        aria-describedby={vault.readOnly ? saveReason : undefined}
+        onClick={() => {
+          if (window.confirm('Delete this browser autosave? Downloaded case files are separate.')) {
+            autosave.current?.focus();
+            void act(vault.erase);
+          }
+        }}>
         Delete browser copy</button>}
     </div>
-    <label className="citation"><input type="checkbox" checked={vault.autoSave} disabled={busy || disabled || vault.locking || vault.readOnly}
-      onChange={(event) => { const choice = event.target.checked; void act(() => vault.choose(choice, doc)); }} /> Autosave to this browser</label>
+    <label className="citation"><input ref={autosave} type="checkbox" checked={vault.autoSave} aria-disabled={busy || undefined}
+      aria-describedby={vault.readOnly ? saveReason : undefined}
+      disabled={disabled || vault.locking || vault.readOnly} onChange={(event) => {
+        const choice = event.target.checked;
+        if (!busy) void act(() => vault.choose(choice, doc));
+      }} /> Autosave to this browser</label>
+    {vault.readOnly && <p className="muted" id={saveReason}>Browser saves can only be changed by the tab that can edit this case.</p>}
     <p className="muted">Case files and browser saves contain mappings, confirmed report values, decisions and cited excerpts. Reopening requires the original archive files.</p>
     {releases.length > 0 && <div className="release-inspection">
       <label>Release history<select value={selected} onChange={(event) => { setSelected(event.target.value); setCopied(false); }}>

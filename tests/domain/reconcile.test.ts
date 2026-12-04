@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import fc from 'fast-check';
 import { appendDecision, appendEvidence } from '../../src/domain/review-actions.ts';
+import { compareControl } from '../../src/domain/control-comparison.ts';
 import { reconcile } from '../../src/domain/reconcile.ts';
 import { digest } from '../../src/domain/digests.ts';
 import { emptyJournal } from '../../src/domain/review-types.ts';
@@ -133,7 +134,7 @@ it.each([true, false])('V6 closes the hold with independent evidence (shelf pres
 it('V1 retains aggregate confidence, and memo citations need confirmed pairing', async () => {
   const noPair = await fixture('a', 'V1');
   expect((await reconcile(noPair, emptyJournal())).control.differences).toEqual([expect.objectContaining({ code: 'AGGREGATE_MISMATCH' })]);
-  await expect(reviewed(noPair, { aggregate: true })).rejects.toThrow(/MEMO_PAIRING_UNVERIFIED/u);
+  await expect(reviewed(noPair, { aggregate: true })).rejects.toThrow(/Confirm the cited memo pairing first/u);
   const paired = await fixture('a', 'V1', { confirmPairing: true });
   const journal = await reviewed(paired, { aggregate: true });
   expect((await reconcile(paired, journal)).control).toMatchObject({ count: 18, state: 'matched', level: 'aggregate' });
@@ -142,7 +143,7 @@ it('V1 retains aggregate confidence, and memo citations need confirmed pairing',
 
 it('N4b holds the decision on a structurally valid, unconfirmed replacement memo', async () => {
   const substituted = await fixture('a', 'N4b', { aggregate: true });
-  await expect(reviewed(substituted, { aggregate: true })).rejects.toThrow(/MEMO_PAIRING_UNVERIFIED/u);
+  await expect(reviewed(substituted, { aggregate: true })).rejects.toThrow(/Confirm the cited memo pairing first/u);
   const confirmed = await fixture('a', 'N4b', { aggregate: true, confirmPairing: true });
   const review = await reconcile(confirmed, await reviewed(confirmed, { aggregate: true }));
   expect(review.limits).toContain('Memo pairing confirmed by the operator.');
@@ -212,5 +213,65 @@ it('keeps a printed control membership documented when the loan is later closed 
   expect(run.control).toMatchObject({ state: 'matched', count: 19, reportCount: 19 });
   expect(run.rollForward).toMatchObject({ opening: 19, closing: 18, returned: [], closedByEvidence: ['loans:20'] });
   expect(run.rows.find(({ key }) => key === 'loans:20')?.returnDate).toBeUndefined();
+});
+
+// Release hardening R2/C2. These call compareControl directly on ordinary synthetic arrays.
+const isoDay = (day: number) => '2026-04-' + String(day).padStart(2, '0');
+const flagged = (result: ReturnType<typeof compareControl>, ordinal: number) => result.differences.some(({ code, ordinals }) =>
+  (code === 'NOT_ON_REPORT' || code === 'ATTRIBUTE_MISMATCH') && ordinals.includes(ordinal));
+
+it('R2/C2 accounts for each of two physical rows that share a loan ID when the report prints one line', () => {
+  const rows = [{ id: 'L-7', item: 'T-1', date: isoDay(3), ordinal: 4 }, { id: 'L-7', item: 'T-1', date: isoDay(3), ordinal: 9 }];
+  const lines = [{ id: 'line-1', loanId: 'L-7', item: 'T-1', issueDate: isoDay(3) }];
+  const result = compareControl({ provided: true, comparable: true, loans: rows, held: [], lines });
+  expect(result.matchedOrdinals).toHaveLength(1);
+  const other = [4, 9].find((ordinal) => !result.matchedOrdinals.includes(ordinal))!;
+  expect(result.differences).toEqual([{ code: 'NOT_ON_REPORT', subject: 'L-7', ordinals: [other], lineIds: [] }]);
+  expect(result.state).toBe('discrepant');
+});
+
+it('R2/C2 leaves no physical row unmatched and unflagged when two rows share an ID and one is exact', () => {
+  const ordinary = fc.record({
+    others: fc.integer({ min: 0, max: 5 }), gap: fc.integer({ min: 0, max: 5 }), exactFirst: fc.boolean(), sameAttributes: fc.boolean(),
+    item: fc.integer({ min: 1, max: 99 }), day: fc.integer({ min: 1, max: 28 }),
+    otherItem: fc.integer({ min: 1, max: 99 }), otherDay: fc.integer({ min: 1, max: 28 }),
+  });
+  fc.assert(fc.property(ordinary, (spec) => {
+    const exact = { id: 'L-DUP', item: 'T-' + spec.item, date: isoDay(spec.day) };
+    const second = spec.sameAttributes ? exact : { id: 'L-DUP', item: 'T-X' + spec.otherItem, date: isoDay(spec.otherDay) };
+    const rows: { id: string; item: string; date: string }[] = Array.from({ length: spec.others }, (_, i) =>
+      ({ id: 'L-' + (i + 1), item: 'T-' + (100 + i), date: isoDay(1 + i) }));
+    const at = Math.min(spec.gap, rows.length);
+    rows.splice(at, 0, ...(spec.exactFirst ? [exact, second] : [second, exact]));
+    const loans = rows.map((row, i) => ({ ...row, ordinal: i + 1 }));
+    const exactOrdinal = loans[at + (spec.exactFirst ? 0 : 1)].ordinal;
+    const otherOrdinal = loans[at + (spec.exactFirst ? 1 : 0)].ordinal;
+    const lines = loans.filter(({ id }) => id !== 'L-DUP').map(({ id, item, date }) => ({ id: 'line-' + id, loanId: id, item, issueDate: date }));
+    lines.push({ id: 'line-dup', loanId: 'L-DUP', item: exact.item, issueDate: exact.date });
+    const result = compareControl({ provided: true, comparable: true, loans, held: [], lines });
+
+    for (const { ordinal } of loans) expect(result.matchedOrdinals.includes(ordinal) || flagged(result, ordinal)).toBe(true);
+    for (const ordinal of result.matchedOrdinals) expect(flagged(result, ordinal)).toBe(false);
+    expect(new Set(result.matchedOrdinals).size).toBe(result.matchedOrdinals.length);
+    expect(result.matchedOrdinals.length).toBeLessThanOrEqual(lines.length);
+    expect([exactOrdinal, otherOrdinal].filter((ordinal) => result.matchedOrdinals.includes(ordinal))).toHaveLength(1);
+    if (!spec.sameAttributes) expect(result.matchedOrdinals).toContain(exactOrdinal);
+    const unmatched = result.matchedOrdinals.includes(exactOrdinal) ? otherOrdinal : exactOrdinal;
+    expect(flagged(result, unmatched)).toBe(true);
+    expect(result.differences.some(({ code }) => code === 'REPORT_LINE_UNMATCHED')).toBe(false);
+    expect(result.state).toBe('discrepant');
+  }), { numRuns: 100, seed: 271110 });
+});
+
+it('R2/C2 keeps printed duplicate lines for one physical row as REPORT_LINE_UNMATCHED', () => {
+  fc.assert(fc.property(fc.integer({ min: 1, max: 3 }), (extra) => {
+    const ids = Array.from({ length: extra + 1 }, (_, i) => 'p' + i);
+    const lines = ids.map((id) => ({ id, loanId: 'L-5', item: 'T-5', issueDate: isoDay(5) }));
+    const result = compareControl({ provided: true, comparable: true, held: [], lines,
+      loans: [{ id: 'L-5', item: 'T-5', date: isoDay(5), ordinal: 3 }] });
+    expect(result.matchedOrdinals).toEqual([3]);
+    expect(result.differences).toEqual([{ code: 'REPORT_LINE_UNMATCHED', subject: 'L-5', ordinals: [], lineIds: ids.slice(1) }]);
+    expect(result.state).toBe('discrepant');
+  }), { seed: 271111 });
 });
 

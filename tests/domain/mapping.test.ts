@@ -79,3 +79,22 @@ it('detects the V2-O2 membership swap although both policies parse every field',
     { ordinal: 22, loanId: 'L-1022', controlChanged: true, cutoverChanged: false },
   ]);
 });
+
+it('normalizes an all-NUL date only after the operator confirms zero dates are empty', () => {
+  const bytes = Uint8Array.from(load('golden/cedar-street/profile-a/LOANS.DBF'));
+  const initial = adaptDbf({ bytes, role: 'loans', sourceSha256: 'a'.repeat(64) });
+  const { byteRange } = initial.rows[0].fields.find(({ field }) => field === 'DATEIN')!;
+  bytes.fill(0, byteRange.start, byteRange.start + byteRange.length);
+  const source = adaptDbf({ bytes, role: 'loans', sourceSha256: 'b'.repeat(64) });
+  expect(normalizeLoans(source, loans, 'loan-schema')[0].returnDate.returnState).toBe('unknown');
+  expect(normalizeLoans(source, { ...loans, noRecordedReturn: { ...loans.noRecordedReturn, zeroDate: true } }, 'loan-schema')[0].returnDate)
+    .toMatchObject({ state: 'malformed', returnState: 'none-recorded' });
+});
+
+it('allows a catalogue mapping without a branch column and keeps loan scope required', () => {
+  const source = adapt('golden/cedar-street/profile-a/TOOLS.DBF', 'catalogue');
+  expect(mappingProblems({ role: 'catalogue', schemaFingerprint: 'cat', codePage: 'cp850', fields: { itemCode: 'TOOLNO' } }, source, 'cat'))
+    .toEqual([]);
+  expect(mappingProblems({ ...loans, fields: { ...loans.fields, branch: '' } },
+    adapt('golden/cedar-street/profile-a/LOANS.DBF'), 'loan-schema')).toContain('branch must reference a compatible source field.');
+});

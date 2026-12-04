@@ -1,6 +1,7 @@
 import { openReport } from '../../evidence/browser-report.ts';
 import { useEffect, useRef, useState } from 'react';
 import { declaredCodePage } from '../../formats/codepages/index.ts';
+import { requireArchiveSizes } from '../../formats/input-limits.ts';
 import type { Locator, MemoKind, TableRole } from '../../formats/types.ts';
 import { mappingProblems } from '../../domain/mapping.ts';
 import type { TableMapping } from '../../domain/mapping.ts';
@@ -31,6 +32,13 @@ type Slots = Record<TableRole, SourceSlot>;
 type Mappings = Partial<Record<TableRole, TableMapping>>;
 const emptySlots = (): Slots => ({ catalogue: { companions: [] }, loans: { companions: [] } });
 const emptyScope = (): CaseScope => ({ branch: '', controlDate: '', cutoverDate: '' });
+function selectedFiles(slots: Slots, report?: File) {
+  const tables = tableRoles.flatMap((role) => {
+    const { table, companions } = slots[role];
+    return table ? [table, ...companions.map(({ file }) => file)] : [];
+  });
+  return report ? [...tables, report] : tables;
+}
 const messageOf = (error: unknown) => error instanceof Error ? error.message : 'The source could not be opened.';
 const disposeReport = (report: LocalReport | null) => { if (report) void report.destroy().catch(() => {}); };
 const key = (role: TableRole, fingerprint: string) => `${role}:${fingerprint}`;
@@ -41,7 +49,7 @@ function suggestedMapping(role: TableRole, result: IntakeResult, demo: boolean):
   const base = { schemaFingerprint: result.schemaFingerprint,
     codePage: declaredCodePage(result.adapter.header.codePageMark) || (demo ? 'cp850' : '') };
   const common = { itemCode: has('TOOLNO'), branch: has('BRANCH') };
-  if (role === 'catalogue') return { ...base, role, fields: { ...common, displayLabel: has('DESCR') || undefined } };
+  if (role === 'catalogue') return { ...base, role, fields: { ...common, branch: common.branch || undefined, displayLabel: has('DESCR') || undefined } };
   return {
     ...base, role, fields: { ...common, loanId: has('LOANNO'), borrowerRef: has('MEMBER'), issueDate: has('DATEOUT'), returnDate: has('DATEIN') },
     noRecordedReturn: { blank: demo, null: false, zeroDate: false },
@@ -62,6 +70,7 @@ export function useSetup(demo: boolean, saved: SavedMappings) {
   const demoSeed = useRef<AbortController | null>(null);
   const pendingReport = useRef<AbortController | null>(null);
   const currentReport = useRef<LocalReport | null>(null);
+  const reportFile = useRef<File | undefined>(undefined);
   const [slots, setSlots] = useState<Slots>(emptySlots);
   const [mappings, setMappings] = useState<Mappings>({});
   const [reused, setReused] = useState<TableRole[]>([]);
@@ -109,6 +118,12 @@ export function useSetup(demo: boolean, saved: SavedMappings) {
   }
 
   async function readArchive(selection: Slots, paced = false) {
+    try { requireArchiveSizes(selectedFiles(selection, reportFile.current)); }
+    catch (error) {
+      setError(messageOf(error));
+      setArchiveBusy(false);
+      return;
+    }
     const run = ++archiveRun.current;
     setReadNotice('');
     setArchiveBusy(true);
@@ -145,9 +160,12 @@ export function useSetup(demo: boolean, saved: SavedMappings) {
     setProgress(undefined);
   }
 
-  async function attachReport(file: File) {
+  async function attachReport(file: File, selection = slots) {
+    try { requireArchiveSizes(selectedFiles(selection, file)); }
+    catch (error) { setError(messageOf(error)); return; }
     cancelDemoSeed();
     pendingReport.current?.abort();
+    reportFile.current = file;
     const controller = new AbortController();
     pendingReport.current = controller;
     disposeReport(currentReport.current);
@@ -173,7 +191,10 @@ export function useSetup(demo: boolean, saved: SavedMappings) {
       setProposals(next.proposals);
       if (next.scope) setReportScope(next.scope);
     } catch (error) {
-      if (!controller.signal.aborted) setError(messageOf(error));
+      if (!controller.signal.aborted) {
+        reportFile.current = undefined;
+        setError(messageOf(error));
+      }
     } finally {
       if (pendingReport.current === controller) {
         pendingReport.current = null;
@@ -195,7 +216,7 @@ export function useSetup(demo: boolean, saved: SavedMappings) {
           loans: { table: files.loans, companions: companionsOf([files.loansMemo]) },
         };
         setSlots(selection);
-        await Promise.all([readArchive(selection), attachReport(files.report)]);
+        await Promise.all([attachReport(files.report, selection), readArchive(selection)]);
       }).catch((error) => {
         if (!controller.signal.aborted) {
           setError(messageOf(error));
@@ -212,6 +233,7 @@ export function useSetup(demo: boolean, saved: SavedMappings) {
       reportJob?.abort();
       disposeReport(currentReport.current);
       currentReport.current = null;
+      reportFile.current = undefined;
     };
     // Case lifetime owns the two intake hosts and attached report.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -351,7 +373,11 @@ export function useSetup(demo: boolean, saved: SavedMappings) {
           },
         };
       }
-      try { setPrepared(prepareComparison(comparison, [source('catalogue'), source('loans')])); setStage('review'); }
+      try {
+        requireArchiveSizes(selectedFiles(slots, sourceOnly ? undefined : reportFile.current));
+        setPrepared(prepareComparison(comparison, [source('catalogue'), source('loans')]));
+        setStage('review');
+      }
       catch (error) { setError(messageOf(error)); }
     },
   };

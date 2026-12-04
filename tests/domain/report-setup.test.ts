@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { readReport, reportPdfOptions, reportPdfVersion } from '../../src/evidence/report.ts';
 import { confirmControlLine, keyedProposal, validRegion } from '../../src/evidence/control-lines.ts';
 import type { ControlLine } from '../../src/evidence/control-lines.ts';
@@ -10,6 +10,11 @@ import { sampleValues } from '../../src/ui/setup/preview.ts';
 import { adaptDbf } from '../../src/formats/adapter.ts';
 import type { TableMapping } from '../../src/domain/mapping.ts';
 import { normalizeItemAlias } from '../../src/domain/normalize.ts';
+import { mappingProblems, parseCharacterDate } from '../../src/domain/mapping.ts';
+import type { AdapterResult } from '../../src/formats/types.ts';
+import fc from 'fast-check';
+import { createHash } from 'node:crypto';
+import { groupPageText, readableTextItems, unplacedPagesNotice } from '../../src/evidence/pdf-text.ts';
 
 const root = new URL('../../fixtures/', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root));
@@ -117,10 +122,11 @@ it('previews distinct value classes from golden and N7 source rows with offsets'
   expect(normalizeItemAlias(' t-007 ')).toBe(normalizeItemAlias('T7'));
 });
 
-it('gates PDF evaluation and active forms and uses a production CSP without eval', () => {
+// `isEvalSupported: false` has no effect in pdfjs-dist 6.5.438. The CSP assertion below is the protection against eval.
+it('pins a patched PDF reader, disables XFA and excludes unsafe-eval in the production CSP', () => {
   const [major, minor, patch] = reportPdfVersion.split('.').map(Number);
   expect(major > 4 || (major === 4 && (minor > 2 || (minor === 2 && patch >= 67)))).toBe(true);
-  expect(reportPdfOptions).toMatchObject({ isEvalSupported: false, enableXfa: false, useWasm: false });
+  expect(reportPdfOptions).toMatchObject({ enableXfa: false, useWasm: false });
   const page = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
   const policy = page.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/u)?.[1];
   expect(policy).toContain("script-src 'self'");
@@ -160,4 +166,103 @@ it('prepares a detached handoff with raw source identities and confirmed evidenc
   line.region.x = 0;
   expect(result.scope.branch).toBe('MAIN');
   expect(result.control.kind === 'report' && result.control.confirmed[0].region.x).toBe(area.x);
+});
+
+// C4: rotated pages. The PDFs are built in memory; the fixture bytes are never touched.
+const rotatedRows: [number, string][] = [
+  [740, 'Loans outstanding \\267 Branch MAIN \\267 as at 18/04/2026'],
+  [700, 'L-1001 T-001 Claw hammer M-0001 28/03/2026'],
+  [680, 'L-1002 T-002 Spade M-0002 30/03/2026'],
+  [660, 'L-1003 T-003 Level M-0003 01/04/2026'],
+  [600, 'Loans outstanding: 3'],
+];
+function plainPdf(rotate: number): File {
+  const content = rotatedRows.map(([y, text]) => `BT /F1 10 Tf 1 0 0 1 72 ${y} Tm (${text}) Tj ET`).join('\n');
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Rotate ${rotate} /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+  ];
+  let out = '%PDF-1.4\n';
+  const offsets: number[] = [];
+  objects.forEach((body, i) => { offsets.push(out.length); out += `${i + 1} 0 obj\n${body}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 6\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`;
+  out += `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return new File([new Uint8Array(Buffer.from(out, 'latin1'))], `rotated-${rotate}.pdf`);
+}
+type Box = { x: number; y: number; width: number; height: number };
+// Where a clockwise page rotation puts a box that was measured on the unrotated page (all values normalized, y down).
+const rotateBox = (box: Box, angle: number): Box => {
+  const { x, y, width, height } = box;
+  if (angle === 90) return { x: 1 - (y + height), y: x, width: height, height: width };
+  if (angle === 180) return { x: 1 - (x + width), y: 1 - (y + height), width, height };
+  if (angle === 270) return { x: y, y: 1 - (x + width), width: height, height: width };
+  return box;
+};
+
+it.each([0, 90, 180, 270])('reads a one-page PDF with /Rotate %i in the same row order with display-frame bounds', async (angle) => {
+  const base = await readReport(plainPdf(0));
+  const report = await readReport(plainPdf(angle));
+  try {
+    expect(base.proposals).toHaveLength(4);
+    if (report.kind !== 'pdf') throw new Error('Expected a PDF report.');
+    expect((await report.document.getPage(1)).rotate).toBe(angle);
+    expect(report.scope).toEqual({ branch: 'MAIN', controlDate: '2026-04-18' });
+    expect(report.notice).toBeUndefined();
+    expect(report.proposals.map((line) => line.kind === 'loan' ? line.loanId : `total ${line.kind === 'total' ? line.total : ''}`))
+      .toEqual(['L-1001', 'L-1002', 'L-1003', 'total 3']);
+    expect(report.proposals.every((line) => validRegion(line.region) && line.reportHash === report.sourceSha256)).toBe(true);
+    report.proposals.forEach((line, i) => {
+      const expected = rotateBox(base.proposals[i].region, angle);
+      for (const key of ['x', 'y', 'width', 'height'] as const) expect(line.region[key]).toBeCloseTo(expected[key], 4);
+    });
+    // The source is a different byte string from the fixture report and from the other angles.
+    const fixture = createHash('sha256').update(read(`golden/cedar-street/report/${filename}`)).digest('hex');
+    expect(report.sourceSha256).not.toBe(fixture);
+    if (angle !== 0) expect(report.sourceSha256).not.toBe(base.sourceSha256);
+  } finally { await report.destroy(); await base.destroy(); }
+});
+
+it('notices readable text that cannot be placed, and maps a mirrored base frame without dropping rows', () => {
+  const item = { str: 'L-1001 T-001 Claw hammer M-0001 28/03/2026', width: 100, height: 10, transform: [1, 0, 0, 1, 72, 700] };
+  const mirrored = { width: 612, height: 792, convertToViewportPoint: (x: number, y: number) => [612 - x, 792 - y] };
+  expect(readableTextItems([item, { str: '  ', width: 1, height: 1, transform: [1, 0, 0, 1, 0, 0] }, {}])).toBe(1);
+  expect(groupPageText([item], mirrored, 2)).toEqual([]);
+  expect(unplacedPagesNotice([2])).toMatch(/page 2/u);
+  expect(unplacedPagesNotice([2, 5])).toMatch(/pages 2, 5.*key the control lines/u);
+  const upright = { width: 612, height: 792, convertToViewportPoint: (x: number, y: number) => [x, 792 - y], convertToPdfPoint: (x: number, y: number) => [x, 792 - y] };
+  const [line] = groupPageText([item], mirrored, 2, upright);
+  expect(line.text).toBe(item.str);
+  expect(validRegion(line.region)).toBe(true);
+});
+
+// Release hardening R4/C10: intake accepts the same 0..99 century pivots that case-basis decode accepts (see release.test.ts).
+// The result is a minimal in-memory stand-in: mappingProblems reads only the role and field list.
+describe('R4/C10 century pivot range at mapping intake', () => {
+  const fieldOf = (name: string, type: 'C' | 'D') => ({ name, type, supported: true, system: false });
+  const result = { role: 'loans', fields: [fieldOf('LOANNO', 'C'), fieldOf('TOOLNO', 'C'), fieldOf('MEMBER', 'C'), fieldOf('BRANCH', 'C'),
+    fieldOf('DATEOUT', 'C'), fieldOf('DATEIN', 'C')] } as unknown as AdapterResult;
+  const mappingWith = (centuryPivot: number): Extract<TableMapping, { role: 'loans' }> => ({
+    role: 'loans', schemaFingerprint: 'test', codePage: 'cp850',
+    fields: { loanId: 'LOANNO', itemCode: 'TOOLNO', borrowerRef: 'MEMBER', branch: 'BRANCH', issueDate: 'DATEOUT', returnDate: 'DATEIN' },
+    characterDatePolicy: { format: 'DD/MM/YY', centuryPivot }, noRecordedReturn: { blank: true, null: false, zeroDate: false },
+  });
+
+  it('R4/C10 accepts every integer pivot 0..99 and reads two-digit years with it', () => {
+    fc.assert(fc.property(fc.integer({ min: 0, max: 99 }), fc.integer({ min: 0, max: 99 }), (pivot, year) => {
+      expect(mappingProblems(mappingWith(pivot), result, 'test')).toEqual([]);
+      const text = '15/04/' + String(year).padStart(2, '0');
+      expect(parseCharacterDate(text, { format: 'DD/MM/YY', centuryPivot: pivot }))
+        .toBe((year < pivot ? 2000 + year : 1900 + year) + '-04-15');
+    }), { seed: 271112 });
+  });
+
+  it.each([100, -1, 1.5, Number.NaN])('R4/C10 rejects pivot %s at intake and when parsing', (pivot) => {
+    expect(mappingProblems(mappingWith(pivot), result, 'test')).toEqual(['issueDate requires an explicit character date policy.',
+      'returnDate requires an explicit character date policy.']);
+    expect(parseCharacterDate('15/04/26', { format: 'DD/MM/YY', centuryPivot: pivot })).toBeNull();
+  });
 });

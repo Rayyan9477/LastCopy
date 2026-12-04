@@ -6,19 +6,31 @@ const read = (path) => readFile(new URL(path, root), 'utf8');
 const json = async (path) => JSON.parse(await read(path));
 const date = process.argv[2];
 assert.match(date ?? '', /^\d{4}-\d{2}-\d{2}$/u, 'Supply the observed audit date as YYYY-MM-DD.');
-const [suite, access, chromium, firefox, checked, rebuilt] = await Promise.all([
+const [suite, access, chromium, firefox, checked, rebuilt, savedText, manifest] = await Promise.all([
   json('test-results/lc-06/vitest.json'),
   json('test-results/lc-06/accessibility.json'),
   json('test-results/lc-05/chromium-metrics.json'),
   json('test-results/lc-05/firefox-metrics.json'),
   read('test-results/lc-06/verify.txt'),
   read('test-results/lc-06/reproduce.txt'),
+  read('test-results/lc-05/cedar-street.lastcopy-case.json'),
+  json('test-results/lc-05/reference.json'),
 ]);
 assert.ok(suite.success && suite.numPassedTests > 0 && suite.numFailedTests === 0);
 assert.match(access.build, /^[a-f0-9]{64}$/u);
 assert.equal(access.build, chromium.build);
 assert.equal(access.build, firefox.build);
 assert.equal(chromium.businessDigest, firefox.businessDigest);
+assert.match(chromium.receiptSha256, /^[a-f0-9]{64}$/u);
+assert.equal(chromium.receiptSha256, firefox.receiptSha256);
+const reviewed = JSON.parse(savedText);
+assert.equal(reviewed.basis.app.build, access.build);
+assert.equal(reviewed.basis.basisDigest, manifest.basisDigest);
+assert.equal(reviewed.decisionSetDigest, manifest.decisionSetDigest);
+assert.equal(manifest.businessDigest, chromium.businessDigest);
+assert.equal(manifest.label, 'Reviewed with holds');
+assert.equal(manifest.ledger.loans.accepted, 18);
+assert.equal(manifest.ledger.loans.held, 1);
 for (const result of [chromium, firefox]) {
   assert.equal(result.replayed, 2);
   assert.equal(result.requests, 0);
@@ -61,4 +73,5 @@ const report = {
     critical: access.critical, keyboard: access.keyboard, reflow: access.reflow, cancel: access.cancel },
 };
 await writeFile(new URL('docs/proof/measured.json', root), JSON.stringify(report, null, 2) + '\n');
-console.log('Built measured proof for ' + report.build + ' from both browser runs and ' + suite.numPassedTests + ' passing tests.');
+await writeFile(new URL('docs/proof/reviewed-case.json', root), savedText);
+console.log('Built measured proof and reviewed case for ' + report.build + ' from both browser runs and ' + suite.numPassedTests + ' passing tests.');

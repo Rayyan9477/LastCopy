@@ -51,6 +51,27 @@ function diagnostics(result: ReturnType<typeof run>) {
   return { projected, sort };
 }
 
+it.each(profiles)('reports a shared memo block without changing pairing in %s', (profile) => {
+  const dir = goldenDir(profile);
+  const original = run(dir, 'LOANS.DBF', profile);
+  const donor = original.rows[6].fields.find((field) => field.memo)!;
+  const recipientRow = original.rows[7];
+  const recipient = recipientRow.fields.find((field) => field.field === donor.field)!;
+  const bytes = Uint8Array.from(original.sourceBytes);
+  bytes.set(donor.rawBytes, recipient.byteRange.start);
+  const kind = profile === 'profile-a' ? 'dbt' : 'fpt';
+  const memo = read(dir + '/LOANS.' + kind.toUpperCase());
+  const result = adaptDbf({ bytes, role: 'loans', sourceSha256: hash(bytes), memo: { kind, bytes: memo, sourceSha256: hash(memo) } });
+  expect(result.memo?.pairing).toBe('structurally-consistent');
+  expect(result.diagnostics.filter(({ code }) => code === 'MEMO_BLOCK_SHARED')).toEqual([
+    expect.objectContaining({ locator: expect.objectContaining({ recordOrdinal: recipientRow.ordinal, byteRange: recipient.byteRange }) }),
+  ]);
+  expect(result.rows[7].fields.find((field) => field.field === donor.field)).toMatchObject({
+    state: 'memo-unverified', memo: { block: donor.memo!.block, bytes: donor.memo!.bytes,
+      locator: { recordOrdinal: recipientRow.ordinal } },
+  });
+});
+
 describe.each(profiles)('%s fixture corpus', (profile) => {
   const dir = goldenDir(profile);
   const golden = json<Golden>(`${dir}/expected-adapter.json`);
@@ -151,4 +172,49 @@ it('keeps source bytes and code pages explicit', () => {
   expect(declaredCodePage(3)).toBe('windows-1252');
   expect(declaredCodePage(0x65)).toBe('ibm866');
   expect(declaredCodePage(0xc8)).toBe('windows-1250');
+});
+
+it('N11a preserves separate CODEPAGE_UNDECLARED and CODEPAGE_UNSUPPORTED diagnostics with high-byte data', () => {
+  const loans = Uint8Array.from(read('golden/cedar-street/profile-a/LOANS.DBF'));
+  const memo = Uint8Array.from(read('golden/cedar-street/profile-a/LOANS.DBT'));
+
+  const baseline = adaptDbf({ bytes: loans, sourceSha256: 'test', role: 'loans' });
+  const highBitOffset = baseline.coverage.headerBytes + 1;
+
+  const undeclared = Uint8Array.from(loans);
+  undeclared[29] = 0x00;
+  undeclared[highBitOffset] = 0xe9;
+  const resUndeclared = adaptDbf({
+    bytes: undeclared, sourceSha256: 'test', role: 'loans',
+    memo: { kind: 'dbt', sourceSha256: 'memo', bytes: memo },
+  });
+  expect(resUndeclared.diagnostics.map((d) => d.code)).toContain('CODEPAGE_UNDECLARED');
+  expect(resUndeclared.diagnostics.map((d) => d.code)).not.toContain('CODEPAGE_UNSUPPORTED');
+
+  const unsupported = Uint8Array.from(loans);
+  unsupported[29] = 0x64;
+  unsupported[highBitOffset] = 0xe9;
+  const resUnsupported = adaptDbf({
+    bytes: unsupported, sourceSha256: 'test', role: 'loans',
+    memo: { kind: 'dbt', sourceSha256: 'memo', bytes: memo },
+  });
+  expect(resUnsupported.diagnostics.map((d) => d.code)).toContain('CODEPAGE_UNSUPPORTED');
+  expect(resUnsupported.diagnostics.map((d) => d.code)).not.toContain('CODEPAGE_UNDECLARED');
+});
+
+it.each([0, 0x1a])('N23/R20 leaves a padding-only tail unread after EOF (byte %s)', (padding) => {
+  const loans = read('golden/cedar-street/profile-a/LOANS.DBF');
+  const padded = new Uint8Array(loans.length + 128);
+  padded.set(loans);
+  padded.fill(padding, loans.length);
+  const resPadded = adaptDbf({ bytes: padded, sourceSha256: 'test', role: 'loans' });
+  expect(resPadded.coverage.eofMarker).toBe('present');
+  expect(resPadded.coverage.unreadTailBytes).toBeGreaterThanOrEqual(128);
+  expect(resPadded.diagnostics.map((d) => d.code)).not.toContain('RECORD_AFTER_EOF');
+
+  const trailingRecord = new Uint8Array(loans.length + 128);
+  trailingRecord.set(loans);
+  trailingRecord[loans.length] = 0x20;
+  const resTrailing = adaptDbf({ bytes: trailingRecord, sourceSha256: 'test', role: 'loans' });
+  expect(resTrailing.diagnostics.map((d) => d.code)).toContain('RECORD_AFTER_EOF');
 });

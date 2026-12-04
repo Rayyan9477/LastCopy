@@ -3,6 +3,7 @@ import { VerificationPreview } from './verification-preview.tsx';
 import { makeRelease } from '../../export/bundle.ts';
 import type { Manifest } from '../../export/manifest.ts';
 import type { KeyboardEvent } from 'react';
+import { RevisionConflict } from '../../persistence/autosave.ts';
 import { makeCase } from '../../persistence/case-file.ts';
 import type { CaseDocument, SourceInventory } from '../../persistence/case-file.ts';
 import type { LocalReport } from '../../evidence/report.ts';
@@ -17,6 +18,7 @@ import { createReviewBase } from '../../domain/review-base.ts';
 import { reconcile } from '../../domain/reconcile.ts';
 import type { ReviewRun } from '../../domain/reconcile.ts';
 import { inScope, issueIdentity, overrideSeed } from '../../domain/review-rules.ts';
+import { canOverrideRow } from '../../domain/reconcile.ts';
 import { emptyJournal } from '../../domain/review-types.ts';
 import type { EvidenceDraft, Issue, Journal, ReviewBase, RowKey } from '../../domain/review-types.ts';
 import type { Setup } from '../setup/use-setup.ts';
@@ -80,7 +82,7 @@ export function ReviewSession({ caseId, base, inventory, initial, stored = false
   const writing = useRef(false);
   const current = useRef(base);
   current.current = base;
-  const vault = useAutosave(caseId, active, stored, revision);
+  const vault = useAutosave(caseId, active, stored, initial?.caseId === caseId ? initial : undefined);
 
   useEffect(() => {
     let live = true;
@@ -91,7 +93,10 @@ export function ReviewSession({ caseId, base, inventory, initial, stored = false
         const run = await reconcile(base, journal);
         const doc = await makeCase(base, journal, inventory, caseId, revision.current);
         if (!live || current.current !== base) return;
-        if (active && !vault.readOnly && doc !== revision.current) await vault.persist(doc);
+        if (active && !vault.readOnly && doc !== revision.current) {
+          try { await vault.persist(doc); }
+          catch (error) { if (!(error instanceof RevisionConflict)) throw error; }
+        }
         if (!live || current.current !== base) return;
         revision.current = doc;
         state.current = { base, run, doc };
@@ -117,7 +122,7 @@ export function ReviewSession({ caseId, base, inventory, initial, stored = false
         } catch (error) { setPrintError(message(error)); }
         finally { setPrinting(false); }
       }}
-      readOnly={vault.readOnly || vault.locking} commit={async (from, head, next) => {
+      readOnly={vault.readOnly} readOnlyReason={vault.error} locking={vault.locking} commit={async (from, head, next) => {
         if (!inventory || writing.current || vault.readOnly || vault.locking || from !== current.current
           || head !== revision.current?.journal) return false;
         writing.current = true;
@@ -137,9 +142,9 @@ export function ReviewSession({ caseId, base, inventory, initial, stored = false
     {sheet && <VerificationPreview run={sheet.run} manifest={sheet.manifest} close={() => { setSheet(undefined); requestAnimationFrame(() => sheetOpener.current?.focus()); }} />}
   </>;
 }
-function ReviewView({ base, run, journal, actor, setActor, report, readOnly, commit, printSheet, printing, printError }: {
+function ReviewView({ base, run, journal, actor, setActor, report, readOnly, readOnlyReason, locking, commit, printSheet, printing, printError }: {
   base: ReviewBase; run: ReviewRun; journal: Journal; actor: string; setActor: (actor: string) => void;
-  report: LocalReport | null; readOnly: boolean; printSheet: () => void; printing: boolean; printError: string;
+  report: LocalReport | null; readOnly: boolean; readOnlyReason: string; locking: boolean; printSheet: () => void; printing: boolean; printError: string;
   commit: (base: ReviewBase, old: Journal, next: Journal) => Promise<boolean>;
 }) {
   const [filter, setFilter] = useState('active');
@@ -204,7 +209,7 @@ function ReviewView({ base, run, journal, actor, setActor, report, readOnly, com
   }
   async function startOverride(key: RowKey) {
     const row = base.rowIndex.get(key);
-    if (!row || !inScope(base, row)) return;
+    if (!row || !canOverrideRow(base, run, key)) return;
     const seed = overrideSeed(row);
     const next = { ...seed, key: await issueIdentity(seed), state: 'open' as const };
     if (run.issues.some(({ key }) => key === next.key)) setFilter('all');
@@ -272,7 +277,7 @@ function ReviewView({ base, run, journal, actor, setActor, report, readOnly, com
           raw.querySelector('summary')?.focus();
         }
       });
-    } else if (!readOnly && /^[1-4]$/u.test(key)) {
+    } else if (!readOnly && !locking && /^[1-4]$/u.test(key)) {
       panes.setPane('record');
       requestAnimationFrame(() => {
         const outcome = record.current?.querySelector<HTMLSelectElement>('.decision-outcome');
@@ -325,18 +330,21 @@ function ReviewView({ base, run, journal, actor, setActor, report, readOnly, com
         {!filtered.length && <p className="muted">No issues in this view.</p>}
       </aside>} record={
       <section ref={record} className="card review-record" aria-label="Record inspection" onKeyDown={handleKeys}>
+        {readOnly && <p className="alert" role="status">This tab is read-only. {readOnlyReason
+          ? 'Open the latest browser copy or a separate case to edit.'
+          : 'Another tab holds this case. Close it and reopen this case, or open a separate copy.'}</p>}
         {issue ? <>
           <div className="card-title"><div><p className="issue-subject">{issue.subject}</p><h2 tabIndex={-1}>{names[issue.code]}</h2></div>
             <span className={'tag issue-state ' + issue.state}>{status[issue.state]}</span></div>
           <p className="muted">{issue.description}</p>
           {issue.decision && <div className="prior-decision">
             <strong>{issue.decision.actor} · {issue.decision.recordedAt.slice(0, 10)}</strong>
-            <p>{issue.decision.rationale}</p>{issue.decision.nextAction && <p><strong>Next action</strong> · {issue.decision.nextAction}</p>}
+            <p>{issue.decision.rationale}</p>{issue.decision.nextAction && <p><strong>{issue.state === 'held' ? 'Next action' : 'Previous next action'}</strong> · {issue.decision.nextAction}</p>}
             {issue.state === 'stale' && <EvidenceDiff recorded={issue.decision.dependencySnapshot} current={issue.currentDependencySnapshot} />}
           </div>}
           <div className="record-stack">{inspected.map((row) => <RowCard key={row.key} row={row} />)}</div>
-          <DecisionForm key={issue.key + (issue.decision?.id ?? '')} base={base} issue={issue} lines={lines}
-            evidence={journal.evidence} actor={actor} allowSubmit={!readOnly && !busy && !!actor.trim()} preview={previewDecision} />
+          <DecisionForm key={issue.key + issue.state + (issue.decision?.id ?? '')} base={base} issue={issue} lines={lines}
+            evidence={journal.evidence} actor={actor} allowSubmit={!readOnly && !locking && !busy && !!actor.trim()} preview={previewDecision} />
         </> : <><h2 tabIndex={-1}>Record inspection</h2><p className="muted">Select an issue or open a physical row from the register.</p></>}
       </section>} source={<div className="source-evidence-stack">
         <IssueEvidence key={issue?.key} lines={lines} report={report} />
@@ -353,7 +361,7 @@ function ReviewView({ base, run, journal, actor, setActor, report, readOnly, com
           <strong>{preview.run.label}</strong>
         </div>
         <div className="actions"><button type="button" className="secondary" onClick={() => { setPreview(undefined); requestAnimationFrame(() => previewOpener.current?.focus()); }}>Cancel preview</button>
-          <button ref={commitButton} type="button" className="primary" disabled={readOnly || busy} onClick={async () => {
+          <button ref={commitButton} type="button" className="primary" disabled={readOnly || locking || busy} onClick={async () => {
             setBusy(true);
             try {
               if (await commit(preview.basis, preview.head, preview.journal)) {
@@ -372,17 +380,17 @@ function ReviewView({ base, run, journal, actor, setActor, report, readOnly, com
           }}>Commit decision</button></div>
       </div>}
     </section>}
-    <IndependentEntry actor={actor} evidence={journal.evidence} submit={(draft) => void evidence(draft)} busy={readOnly || busy || !actor.trim()} />
+    <IndependentEntry actor={actor} evidence={journal.evidence} submit={(draft) => void evidence(draft)} busy={readOnly || locking || busy || !actor.trim()} />
     <details className="review-drawer">
       <summary>Exclusion policy</summary>
-      <p>Exclude deletion-flagged catalogue items with no reference in the physical loan table.</p>
+      <p>Exclude unreviewed deletion-flagged catalogue items with no reference in the physical loan table. Existing decisions stay in place.</p>
       <form className="review-form" onSubmit={(event) => {
         event.preventDefault();
         const rationale = String(new FormData(event.currentTarget).get('policyRationale'));
         void previewChange(() => appendPolicy(base, journal, run, { actor: actor, rationale }));
       }}>
         <label>Policy rationale<input name="policyRationale" required maxLength={1000} /></label>
-        <button className="secondary" disabled={readOnly || busy || !actor.trim()}>Preview exclusion policy</button>
+        <button className="secondary" disabled={readOnly || locking || busy || !actor.trim()}>Preview exclusion policy</button>
       </form>
     </details>
     <details className="review-drawer">
@@ -392,7 +400,7 @@ function ReviewView({ base, run, journal, actor, setActor, report, readOnly, com
         {run.rows.map((row) => <option key={row.key} value={row.key}>{rowLabel(row.key)} · {row.id || 'Unknown ID'} · {row.disposition}</option>)}
       </select></label>
       {registerKey && rows.has(registerKey) && <><RowCard row={rows.get(registerKey)!} />
-        <button type="button" className="secondary" disabled={readOnly || !inScope(base, rows.get(registerKey)!)}
+        <button type="button" className="secondary" disabled={readOnly || locking || !canOverrideRow(base, run, registerKey)}
           onClick={() => void startOverride(registerKey)}>Override row disposition</button></>}
     </details>
     <details className="review-drawer">
@@ -414,6 +422,10 @@ function Summary({ run, base, printSheet, printing, inspectHold }: { run: Review
   const heldIssue = run.issues.find((item) => item.code === 'ORPHAN_LOAN' && item.state !== 'retired'
     && item.rows.some((key) => run.rows.some((row) => row.key === key && row.disposition === 'held')));
   const heldItem = heldIssue?.rows.length ? base.rowIndex.get(heldIssue.rows[0])?.item : undefined;
+  const omittedWithDeletedItem = heldIssue && heldItem && run.control.level === 'row-keyed'
+    && !base.lines.some((line) => line.kind === 'loan' && line.loanId === heldIssue.subject)
+    && base.rows.some((row) => row.role === 'catalogue' && row.item === heldItem && row.deleted === true && inScope(base, row));
+  const print = <button type="button" className="secondary" disabled={printing} onClick={printSheet}>Print verification sheet</button>;
   return <section className="review-summary" aria-label="Reconciliation summary">
     <div className="summary-top"><div><h2>Reconciliation</h2><p>Branch {scope.branch} · Control {scope.controlDate} · Cutover {scope.cutoverDate}</p></div>
       <strong className={'review-label ' + (run.label === 'Reviewed and reconciled' ? 'clear' : '')}>{run.label}</strong></div>
@@ -432,14 +444,17 @@ function Summary({ run, base, printSheet, printing, inspectHold }: { run: Review
       {run.control.level === 'row-keyed' && <span className={run.control.state === 'matched' ? 'ok' : 'muted'}>
         {run.control.state === 'matched' && '✓ '}Report rows matched {run.control.matchedOrdinals.length} of {base.lines.filter(({ kind }) => kind === 'loan').length}
         {!!run.control.pending.length && ' · ' + run.control.pending.length + ' pending'}</span>}
+      {!(agreed && heldIssue) && print}
     </div>
     {agreed && heldIssue && <div className="hold-hero">
       <div><strong>{run.control.count} = {run.control.reportCount} · {run.loans.held} held</strong>
         <p><b>{heldIssue.subject}</b>{heldItem && ' · ' + heldItem} remains held.
-          {' '}{heldIssue.decision?.nextAction || (heldItem ? 'Next action · Shelf check ' + heldItem + '.' : 'Confirm the tool location.')}</p></div>
+          {' '}{heldIssue.state === 'stale' ? 'Recheck the changed evidence before following up.'
+            : heldIssue.decision?.nextAction || (heldItem ? 'Next action · Shelf check ' + heldItem + '.' : 'Confirm the tool location.')}</p>
+        {omittedWithDeletedItem && <p>The printed report omits this loan. Its catalogue match is marked deleted, so the matching total leaves the tool’s location unresolved.</p>}</div>
       <div className="hold-actions">
-        <button type="button" className="quiet" onClick={() => inspectHold(heldIssue.key)}>Inspect {heldIssue.subject}</button>
-        <button type="button" className="secondary" disabled={printing} onClick={printSheet}>Print verification sheet</button>
+        <button type="button" className="secondary" onClick={() => inspectHold(heldIssue.key)}>Inspect {heldIssue.subject}</button>
+        {print}
       </div>
     </div>}
     <div className="register-counts"><span><strong>Loans at cutover</strong> · {run.loans.accepted} accepted · {run.loans.historical} historical · {run.loans.excluded} excluded · {run.loans.held} held</span>

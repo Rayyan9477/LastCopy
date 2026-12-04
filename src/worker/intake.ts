@@ -1,18 +1,12 @@
 import { adaptDbf, maxInputBytes } from '../formats/adapter.ts';
 import { inspectHeader } from '../formats/header.ts';
+import { maxCaseBytes, requireArchiveSizes } from '../formats/input-limits.ts';
 import { selectMemo } from '../formats/pairing.ts';
 import type { FieldDescriptor, MemoKind } from '../formats/types.ts';
 import type { IntakeEvent, IntakeProgress, IntakeRequest, IntakeResult } from './protocol.ts';
 
 const defaultChunkSize = 1024 * 1024;
-const maxCaseBytes = 250 * 1024 * 1024;
 type Progress = (event: IntakeEvent) => void;
-
-function checkSize(file: File, limit: number) {
-  if (!Number.isSafeInteger(file.size) || file.size < 0 || file.size > limit) {
-    throw new RangeError(`The selected input exceeds the ${limit}-byte file limit.`);
-  }
-}
 
 async function readFile(
   file: File, role: IntakeProgress['source'], chunkSize: number, publish: (progress: IntakeProgress) => void, paced: boolean,
@@ -61,16 +55,12 @@ export async function readIntake(
     || !Number.isSafeInteger(chunkSize) || chunkSize < 1 || chunkSize > defaultChunkSize
   ) throw new RangeError('Invalid intake byte limits.');
 
-  checkSize(table, inputBytes);
-  for (const companion of companions) checkSize(companion.file, inputBytes);
+  requireArchiveSizes([table, ...companions.map(({ file }) => file)], inputBytes, caseBytes);
   if (selectedMemoIndex !== undefined) {
     if (!Number.isInteger(selectedMemoIndex) || selectedMemoIndex < 0 || selectedMemoIndex >= companions.length) {
       throw new RangeError('The selected memo companion is no longer available.');
     }
   }
-  const total = companions.reduce((bytes, item) => bytes + item.file.size, table.size);
-  if (!Number.isSafeInteger(total) || total > caseBytes) throw new RangeError('The selected files exceed the case byte limit.');
-
   const publish = (progress: IntakeProgress) => notify({ type: 'progress', basisDigest, nonce, progress });
   const tableBytes = await readFile(table, role, chunkSize, publish, paced);
   const memoSelection = selectMemo(expectedMemo(tableBytes), companions, selectedMemoIndex);

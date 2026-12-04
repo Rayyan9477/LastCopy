@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import type { Manifest } from '../../export/manifest.ts';
 import type { ReviewRun } from '../../domain/reconcile.ts';
 import { rowLabel } from './issue-evidence.tsx';
+import { verificationRows } from '../../export/verification-sheet.ts';
 
 export function VerificationPreview({ run, manifest, close }: { run: ReviewRun; manifest: Manifest; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -12,26 +13,27 @@ export function VerificationPreview({ run, manifest, close }: { run: ReviewRun; 
     target?.showModal();
     return () => { if (target?.open) target.close(); };
   }, []);
-  const rows = new Map(run.rows.map((row) => [row.key, row]));
+  const digests = [['Basis', manifest.basisDigest], ['Decisions', manifest.decisionSetDigest], ['Business', manifest.businessDigest]];
   return createPortal(<dialog ref={dialog} className="sheet-dialog" aria-labelledby={heading} onClose={close}>
     <div className="sheet-head"><div><h2 id={heading}>Shelf-check verification sheet</h2>
       <p>{manifest.label} · Control {manifest.dates.control} · Cutover {manifest.dates.cutover}</p></div>
       <button className="quiet print-controls" type="button" onClick={() => dialog.current?.close()}>Close sheet</button></div>
     <dl className="sheet-digests">
-      <div><dt>Basis</dt><dd><code>{manifest.basisDigest}</code></dd></div>
-      <div><dt>Decisions</dt><dd><code>{manifest.decisionSetDigest}</code></dd></div>
-      <div><dt>Business</dt><dd><code>{manifest.businessDigest}</code></dd></div>
+      {digests.map(([label, digest]) => <div key={label}><dt>{label}</dt><dd><code>{digest.slice(0, 12)}</code></dd></div>)}
     </dl>
     <table className="sheet-table"><caption>Rows selected for verification</caption>
-      <thead><tr><th scope="col">Physical row / ID</th><th scope="col">Item</th><th scope="col">Check requested</th><th scope="col">Result / date</th></tr></thead>
-      <tbody>{run.sample.map((key) => {
-        const row = rows.get(key);
-        const next = run.issues.find((issue) => issue.state === 'held' && issue.rows.includes(key) && issue.decision?.nextAction)?.decision?.nextAction;
-        return <tr key={key}><th scope="row">{rowLabel(key)} · {row?.id ?? 'Unknown'}</th><td>{row?.effectiveItem || 'Unknown'}</td>
-          <td>{next ?? (row?.disposition === 'held' ? 'Investigate held row' : 'Verify against source or shelf')}</td>
-          <td>□ Present<br />□ Absent<br />□ Unclear<br />Date __________</td></tr>;
-      })}</tbody></table>
+      <thead><tr><th scope="col">Physical row / ID</th><th scope="col">Tool</th><th scope="col">Borrower ref</th>
+        <th scope="col">Selection and check</th><th scope="col">Result / date</th></tr></thead>
+      <tbody>{verificationRows(run).map((row) => <tr key={row.key}>
+        <th scope="row">{rowLabel(row.key)} · {row.id}</th>
+        <td>{row.item}{row.label && <><br />{row.label}</>}</td><td>{row.borrower}</td>
+        <td>{row.reasons}<br />{row.action}</td><td>□ Present<br />□ Absent<br />□ Unclear<br />Date __________</td>
+      </tr>)}</tbody></table>
     <p className="sheet-signature">Reviewer _______________________ · Date __________________</p>
+    <h3>Full release digests</h3>
+    <dl className="sheet-digests">
+      {digests.map(([label, digest]) => <div key={label}><dt>{label}</dt><dd><code>{digest}</code></dd></div>)}
+    </dl>
     <div className="actions print-controls"><button type="button" className="primary" onClick={() => window.print()}>Print sheet</button></div>
   </dialog>, document.body);
 }

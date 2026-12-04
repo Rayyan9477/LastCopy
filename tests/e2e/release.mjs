@@ -13,7 +13,7 @@ const utf8 = new TextDecoder();
 const engines = process.argv.slice(2);
 const chosen = new Set(engines.length ? engines : ['chromium', 'firefox']);
 
-export async function boot(context) {
+export async function boot(context, route = origin) {
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
   const network = [];
@@ -25,7 +25,7 @@ export async function boot(context) {
   page.on('websocket', (socket) => { if (loaded) network.push(socket.url()); });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
-  await page.goto(origin, { waitUntil: 'load' });
+  await page.goto(route, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready.then(() => true));
   loaded = true;
   return { page, network, errors };
@@ -91,6 +91,30 @@ export async function downloaded(page, label) {
   return { name: file.suggestedFilename(), mimeType: 'application/octet-stream', buffer: await readFile(await file.path()) };
 }
 
+export const replayReceiptLabel = 'Download replay receipt';
+
+export async function assertReplayReceipt(page, bundle, downloadedReceipt) {
+  const releaseId = createHash('sha256').update(bundle.files['manifest.json']).digest('hex');
+  const basis = JSON.parse(utf8.decode(bundle.files['basis.json']));
+  const download = downloadedReceipt ?? await downloaded(page, replayReceiptLabel);
+  const contents = utf8.decode(download.buffer);
+  assert.match(download.name, /\.json$/u);
+  assert.ok(download.name.includes(releaseId));
+  assert.ok(contents.endsWith('\n'));
+  assert.deepEqual(JSON.parse(contents), {
+    schema: 'lastcopy.replay-receipt/1',
+    releaseId,
+    app: bundle.manifest.app,
+    basisDigest: bundle.manifest.basisDigest,
+    decisionSetDigest: bundle.manifest.decisionSetDigest,
+    businessDigest: bundle.manifest.businessDigest,
+    originals: basis.originals.map(({ role, sha256 }) => ({ role, sha256 }))
+      .sort((a, b) => a.role < b.role ? -1 : a.role > b.role ? 1 : 0),
+    heldLoans: [{ key: 'loans:20', loanId: 'L-1020', nextAction: 'Shelf check T-099.' }],
+  });
+  return download.buffer;
+}
+
 export async function release(page) {
   await click(page, 'Release · Reviewed with holds');
   await storage(page).getByText(/Current release · row-keyed · matched/u).waitFor();
@@ -124,16 +148,29 @@ export async function attachCase(page, file, checkWrong = false) {
 
 export async function verifyReplay(page, bundle, runs = 2) {
   await click(page, 'Verify release');
+  const receipt = exact(page, replayReceiptLabel);
+  assert.equal(await receipt.count(), 0, 'A fresh verification has no replay receipt');
   await page.getByLabel('Choose release files').setInputFiles(bundle.zip);
   await click(page, 'Check integrity');
   await page.getByRole('heading', { name: '✓ Integrity passed' }).waitFor();
+  assert.equal(await receipt.count(), 0, 'Integrity alone has no replay receipt');
+  let receiptBytes;
   for (let n = 0; n < runs; ++n) {
     await click(page, 'Use Cedar Street originals');
     await page.getByRole('heading', { name: '✓ Replay matched' }).waitFor();
     const result = page.getByRole('region', { name: 'Replay result' });
     assert.match(await result.innerText(), /L-1020 held/u);
     assert.ok((await result.innerText()).includes(bundle.manifest.businessDigest));
+    const disclosure = await receipt.evaluate((button) =>
+      (button.getAttribute('aria-describedby') ?? '').split(/\s+/u)
+        .map((id) => button.ownerDocument.getElementById(id)?.textContent ?? '').join(' '));
+    assert.match(disclosure, /next[- ]action/iu);
+    assert.match(disclosure, /reviewer|operator/iu);
+    const next = await assertReplayReceipt(page, bundle);
+    if (receiptBytes) assert.deepEqual(next, receiptBytes, 'Repeated replays give byte-identical receipts');
+    receiptBytes = next;
   }
+  return receiptBytes;
 }
 
 export async function printCheck(context, bundle) {
@@ -244,11 +281,13 @@ async function verifyInvalidInputs(context, bundle, savedCase) {
   const expected = page.getByRole('textbox', { name: /^Expected release ID/u });
   const integrity = page.getByRole('heading', { name: '✓ Integrity passed' });
   const replay = page.getByRole('region', { name: 'Replay result' });
+  const receipt = exact(page, replayReceiptLabel);
 
   await verifyReplay(page, bundle, 1);
   await expected.fill('0'.repeat(64));
   assert.equal(await integrity.count(), 0, 'An edited release ID must invalidate the earlier integrity result');
   assert.equal(await replay.count(), 0);
+  assert.equal(await receipt.count(), 0);
   await click(page, 'Check integrity');
   await page.getByRole('alert').filter({ hasText: 'manifest.json does not match the expected release ID.' }).waitFor();
 
@@ -260,6 +299,7 @@ async function verifyInvalidInputs(context, bundle, savedCase) {
   await page.getByRole('alert').filter({ hasText: 'loans.jsonl does not match the manifest length or SHA-256.' }).waitFor();
   assert.equal(await integrity.count(), 0);
   assert.equal(await replay.count(), 0);
+  assert.equal(await receipt.count(), 0);
 
   await choose.setInputFiles(bundle.zip);
   await click(page, 'Check integrity');
@@ -270,13 +310,26 @@ async function verifyInvalidInputs(context, bundle, savedCase) {
   wrong[128] ^= 1;
   await page.getByLabel('Choose catalogue table', { exact: true }).setInputFiles({ name: 'changed-tools.DBF', mimeType: 'application/octet-stream', buffer: wrong });
   assert.equal(await replay.count(), 0, 'Changing a selected original must invalidate the earlier replay result');
+  assert.equal(await receipt.count(), 0);
   await click(page, 'Replay release');
   await page.getByRole('alert').filter({ hasText: /Could not reattach changed-tools\.DBF.+Expected TOOLS\.DBF/u }).waitFor();
   assert.equal(await replay.count(), 0);
+  assert.equal(await receipt.count(), 0);
   await integrity.waitFor();
   await click(page, 'Use Cedar Street originals');
   await replay.getByText('L-1020 held.', { exact: true }).waitFor();
   assert.match(await replay.innerText(), new RegExp(bundle.manifest.businessDigest));
+  await assertReplayReceipt(page, bundle);
+
+  await choose.setInputFiles(Object.entries(bundle.files).map(([name, bytes]) =>
+    ({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(bytes) })));
+  assert.equal(await receipt.count(), 0, 'Replacing the release selection clears the previous replay receipt');
+  await click(page, 'Check integrity');
+  await integrity.waitFor();
+  assert.equal(await receipt.count(), 0, 'Individual release files also require replay');
+  await click(page, 'Use Cedar Street originals');
+  await replay.waitFor();
+  await assertReplayReceipt(page, bundle);
 
   await attachCase(page, savedCase);
   const downloadedAgain = await downloaded(page, 'Download case file');
@@ -316,12 +369,13 @@ async function browserJourney(kind) {
       await printCheck(context, replayed);
       const second = await boot(context);
       await attachCase(second.page, caseFile);
-      await storage(second.page).getByText(/This tab is read-only/u).waitFor();
+      await review(second.page).getByText(/This tab is read-only/u).waitFor();
       assert.ok(await review(second.page).getByRole('button', { name: 'Preview decision' }).isDisabled());
       clearSurface(second);
       await second.page.close();
     }
-    await verifyReplay(primary.page, replayed);
+    const replayReceipt = await verifyReplay(primary.page, replayed);
+    await writeFile(new URL(kind + '-replay-receipt.json', proof), replayReceipt);
     await primary.page.screenshot({ path: fileURLToPath(new URL(kind + '-replay.png', proof)), fullPage: true });
     clearSurface(primary);
     if (kind === 'chromium') {
@@ -331,6 +385,7 @@ async function browserJourney(kind) {
     await writeFile(new URL(kind + '-metrics.json', proof), JSON.stringify({
       engine: kind === 'chromium' ? 'Chromium' : 'Firefox', version: browser.version(), build: replayed.manifest.app.build,
       replayed: 2, businessDigest: replayed.manifest.businessDigest, requests: primary.network.length, held: ['L-1020'],
+      receiptSha256: createHash('sha256').update(replayReceipt).digest('hex'),
     }, null, 2));
     console.log(kind + ' ' + browser.version() + ': reopened Cedar Street, 18 accepted / L-1020 held, two replay digests matched, zero network requests after load.');
   } finally { await browser.close(); }
