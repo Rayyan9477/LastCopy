@@ -119,9 +119,9 @@ Intake limits are 100 MiB per input, 250 MiB total selected input, 100,000 physi
 
 ## Egress and security
 
-- Content security policy: `default-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'`, with no `unsafe-eval`. Fonts and PDF.js assets are self-hosted. There is no telemetry.
+- Content security policy: `default-src 'self'; script-src 'self'; style-src 'self'; worker-src 'self' blob:; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`, with no `unsafe-eval`. Fonts and PDF.js assets are self-hosted. There is no telemetry.
 - The claim "user files never leave the browser" stands only with its evidence: a Playwright run that records zero network requests after app load across import, review and export.
-- PDF.js is pinned at 4.2.67 or later with `isEvalSupported: false`. Advisory GHSA-wgrm-67xf-hhpq (CVE-2024-4367) allowed script execution through crafted fonts in versions up to 4.1.392 when evaluation was enabled. Reports are rendered as evidence only, with no PDF scripting or form execution.
+- PDF.js is pinned to the 6.x version in the lockfile. The `isEvalSupported: false` option has no effect in pdfjs-dist 6.5.438. Two other protections apply: the 6.x build has no `eval` or `new Function` font path, and the production CSP omits `unsafe-eval`. Report intake disables XFA and treats the PDF as read-only visual and text evidence.
 - The app never runs legacy programs, macros or binaries from an archive.
 - Generated HTML (handoff, verification sheet) escapes source text and contains no scripts.
 - Fingerprints establish identity within a review, not file authenticity. Signatures and notarization are outside this design.

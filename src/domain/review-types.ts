@@ -31,6 +31,9 @@ export interface ReviewRow {
   bytes: Uint8Array;
   fields: { name: string; offset: number; length: number; type: string }[];
   memo?: { locator: Locator; bytes: Uint8Array; digest: string; text?: string };
+  memoLimited?: boolean;
+  catalogueBranchMissing?: boolean;
+  borrowerBlank?: boolean;
   highBitUndeclared: boolean;
   missing: string[];
 }

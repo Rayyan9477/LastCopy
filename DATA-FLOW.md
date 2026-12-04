@@ -32,7 +32,7 @@ The schemaFingerprint is the sha256 of the canonical list of version byte and fi
 | exclude | excluded | excluded |
 | hold | held | held |
 
-Every physical row has exactly one disposition per source. A row with no blocking issue takes its derived disposition: accepted-open or historical for loans, accepted for catalogue rows. A row override is a decision whose subject is a row with no issue. It needs a rationale and is listed in the exceptions.
+Every physical row has exactly one disposition per source. A row with no blocking issue takes its derived disposition: accepted-open or historical for loans, accepted for catalogue rows. A row override holds or excludes a row with no underlying source issue. A superseding decision can return it to the disposition derived from its source. The resolved override remains in the decision and issue history.
 
 ### Value states
 
@@ -43,6 +43,7 @@ Every field observation has exactly one state:
 - `null`
 - `malformed`
 - `undecoded`: raw text waiting for a confirmed code page
+- `memo-limited`: a memo exceeds the read limit. The pointer bytes and their locator remain available.
 - `unsupported`
 - `null-unsupported`: a nullable field whose null flag cannot be read
 - `memo-missing`
@@ -94,10 +95,10 @@ Identity and validity are kept separate.
 - **Identity:** `issueKey = digest(ruleId, role, subjectKey)`, with the subject key declared per rule in the table below. A missing or malformed business key falls back to the physical ordinal. When an issueKey changes, the old issue retires and a new one opens, so a decision is never carried silently.
 - **Validity:** `dependencyDigest = digest(ruleId, rule version, cited rows, declared parameters, cited lines and evidence)`.
   - Each cited row is described by role, ordinal, byte range and field, plus the sha256 of its raw row bytes and of any cited memo bytes, plus the typed values of the rule's declared inputs.
-  - The source file's sha256 is never part of it, so an unchanged row inside a new copy of a file stays valid.
+  - Row dependencies omit the source file hash, so unchanged rows inside a new copy of a table stay valid. A recorded report citation retains its original hash and locator. A confirmed replacement report in the comparable scope can supply equivalent evidence only if a cited line matches uniquely by typed values, or a cited absence still holds. Replay binds the new original and leaves the old decision snapshot intact.
   - Declared parameters are only those the rule uses: code page, date policy, controlDate, cutoverDate, scope.
 - **Recompute after every revision.** After every revision, whether to the basis or to decisions, the domain recomputes the issues and every decision:
-  - an unchanged dependencyDigest means **carried**;
+  - an unchanged dependencyDigest or uniquely equivalent report evidence can carry a decision after its outcomes and citations pass current review rules;
   - a changed dependencyDigest means **STALE**;
   - an issue whose condition no longer holds becomes **RETIRED**, together with its decisions.
 - **Commit.** A commit is accepted only when the decision's basisDigest equals the current basisDigest (compare-and-set). Otherwise the UI reloads the current basis.
@@ -151,7 +152,7 @@ Identity and validity are kept separate.
 - **Memo citations:** a decision citing memo text needs a `confirmed` pairing, or it raises MEMO_PAIRING_UNVERIFIED.
 - **Verification sheet:**
   - It lists every held row.
-  - It adds accepted rows that are policy-sensitive, issued after controlDate, or whose record or linked catalogue item contains high-bit text decoded under a code page the header did not declare.
+  - It adds accepted rows that are policy-sensitive, issued after controlDate, or whose record or linked catalogue item contains high-bit text decoded using a page different from the header declaration. This includes archives without a supported declaration.
   - It also adds two accepted rows: rank the remaining accepted rows by the sha256 of the UTF-8 string `basisDigest + decisionSetDigest + loanId` (hex digests concatenated) and take the two smallest.
 - **CSV safety:** in `review.csv`, cells beginning with `=`, `+`, `-`, `@`, tab or carriage return get a leading single quote. JSONL outputs keep the original representation. Every output is hashed over its actual bytes.
 
@@ -201,6 +202,7 @@ A matching total never changes the label by itself. Rows with corroboration `non
 | ROW_BEYOND_DECLARED_COUNT | Complete record after the declared count; read and flagged |
 | TRUNCATED_RECORD | Incomplete final record; its bytes are counted as unread tail |
 | EOF_MARKER_ABSENT | No 0x1A after the record area (information) |
+| RECORD_AFTER_EOF | Unread bytes after 0x1A span at least one record width and contain bytes other than NUL or repeated end-marker padding. The tail stays outside the register. |
 | INVALID_DELETION_BYTE | Deletion byte is neither 0x20 nor 0x2A |
 | UNSUPPORTED_FIELD_TYPE | Field type outside the profile; field kept as raw bytes |
 | VALUE_MALFORMED | Bytes do not decode under the field type |
@@ -208,7 +210,9 @@ A matching total never changes the label by itself. Rows with corroboration `non
 | MEMO_FILE_MISSING | Memo field present, companion not supplied |
 | MEMO_POINTER_OUT_OF_RANGE | Pointer beyond the memo's next free block or size |
 | MEMO_BLOCK_INVALID | FPT block type or length invalid |
-| MEMO_TERMINATOR_ABSENT | DBT memo without 0x1A before the traversal bound |
+| MEMO_TERMINATOR_ABSENT | DBT memo without 0x1A within the physically readable memo bound |
+| MEMO_BLOCK_SHARED | A valid DBT or FPT block is referenced by distinct rows. Later pointers retain their own locators. Shared storage alone does not change pairing, field state or disposition. |
+| MEMO_PAYLOAD_LIMITED | A memo exceeded the supported read limit before its full payload could be read |
 | CODEPAGE_UNDECLARED | Code-page mark 0 with high-bit bytes present |
 | CODEPAGE_UNSUPPORTED | Declared code page with no bundled or browser decoder |
 
@@ -266,7 +270,7 @@ sequenceDiagram
   D->>D: match issues by issueKey, recompute dependencyDigest
   D-->>UI: 5 carried, 1 stale (L-1018 bytes changed), release gate closed
   UI->>D: superseding decision
-  D->>S: write revision k+1 only if stored revision == k (one transaction)
+  D->>S: compare the expected stored head and check case ancestry in the same write transaction
 ```
 
 ## Recovery
@@ -282,6 +286,7 @@ sequenceDiagram
 | Mapping, scope, date, ControlLine, evidence or pairing change | New revision; issues and decisions recomputed into carried, stale or retired |
 | Commit against an old basis | Rejected by compare-and-set; the UI reloads the current basis |
 | Autosave fails (quota, private mode) | Review continues in memory; a banner prompts downloading the case file |
+| Portable file has the same case ID and a different browser digest | Read-only under that ID. Open the browser copy or assign a fresh ID with **Open as a separate case**. Decisions, source basis and cited excerpts carry into the separate review. |
 | Second tab | Read-only by Web Lock |
 | Storage evicted | Reopen from the downloaded case file |
 | Release from a different app build | Integrity verifies; replay needs the recorded build |
@@ -291,6 +296,7 @@ sequenceDiagram
 **Case file** (`*.lastcopy-case.json`, schema `lastcopy.case/1`) contains:
 
 - caseId, revision, app version and build;
+- optional revision history, an ordered list of known earlier case digests covered by the current case digest. Legacy files keep their original digest and start recording history when next saved. The history supports local conflict detection. Case files are unsigned, so the digest does not identify the author.
 - the ReviewBasis with the full MappingVersion and confirmed ControlLines;
 - source descriptors with pairing state and confirmations;
 - evidence, policies and decisions;
@@ -338,7 +344,13 @@ The manifest lists every other file's hash, not its own. `handoff.html` prints b
   2. basisDigest from those;
   3. decisionSetDigest from `decisions.jsonl`;
   4. businessDigest from the outputs;
-  5. the label from the ledger and the issue states.
-- **Replay, bundle plus originals.** Each original matches its sha256 in `basis.json`. Running the recorded build over the originals with `basis.json` and `decisions.jsonl` reproduces businessDigest.
+  5. the label implied by the supplied ledger and issue states.
+
+  Bundle-only integrity confirms the file hashes and checks consistency among recorded outputs. The shelf-check sheet must include the held rows and their recorded actions, the accepted open loans issued after the control date, and the minimum open-loan sample implied by the register. Each sampled open-loan ID and tool code must match the typed records. The current sheet layout also exposes borrower references and selection reasons, allowing a borrower check and reconciliation of the reported draw count.
+
+  Replay with the originals confirms the label, the completeness and order of the issues, the source-derived risk flags and the exact sampled rows and printable bytes. An expected release ID from the issuer verifies which bundle was received.
+- **Replay, bundle plus originals.** Each original matches its SHA-256 in `basis.json`. The recorded build reruns the review and regenerates the release using the same generator as export. Replay matches the business and decision digests and compares the exact bytes of every output, including the print sheets and manifest.
+
+**Replay receipt** (`<releaseId>.lastcopy-replay-receipt.json`, schema `lastcopy.replay-receipt/1`) is a separate browser-local download after the full release matches. It records the release ID, build, matched digests, original roles and SHA-256 values, and each held physical loan key with its nullable loan ID and recorded next action. Changing the release, expected ID or any selected original clears it. Identical replays produce identical JSON bytes. Read the reviewer-entered actions before sharing the receipt.
 
 

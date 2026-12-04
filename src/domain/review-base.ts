@@ -5,7 +5,7 @@ import { compareDatePolicies } from './policy-evidence.ts';
 import { sha256 } from './digests.ts';
 import { basisDigests } from './basis.ts';
 import type { AdapterResult, RowObservation } from '../formats/types.ts';
-import { decodeFieldText } from '../formats/codepages/index.ts';
+import { declaredCodePage, decodeFieldText } from '../formats/codepages/index.ts';
 import type { PreparedCase } from './setup.ts';
 import type { ReviewBase, ReviewRow } from './review-types.ts';
 
@@ -49,22 +49,32 @@ export async function createReviewBase(prepared: PreparedCase, inputs: [AdapterR
       fields: row.fields.map((field) => ({ name: field.field, offset: field.byteRange.start - row.byteRange.start, length: field.byteRange.length, type: field.type })),
       locator: { role: input.role, sourceSha256: input.sourceSha256, recordOrdinal: row.ordinal, byteRange: row.byteRange },
       memo: memo && { locator: memo.locator, bytes: memo.bytes, digest: await sha256(memo.bytes), text: memoText },
-      highBitUndeclared: input.header.codePageMark === 0 && codePage !== 'leave-undecoded'
-        && row.fields.some((field) => field.type === 'C' && field.rawBytes.some((byte) => byte >= 128)),
+      memoLimited: row.fields.some(({ state }) => state === 'memo-limited') || undefined,
+      // Risky when the confirmed decoder is not the page the header declares. An absent or unsupported mark declares none.
+      highBitUndeclared: codePage !== 'leave-undecoded' && declaredCodePage(input.header.codePageMark) !== codePage
+        && ((memo?.bytes.some((byte) => byte >= 128) ?? false)
+          || row.fields.some((field) => field.type === 'C' && field.rawBytes.some((byte) => byte >= 128))),
     };
   }
   const rows: ReviewRow[] = [];
   for (let index = 0; index < items.length; index += 128) {
-    rows.push(...await Promise.all(items.slice(index, index + 128).map(async (item) => ({
-      ...await physical(inputs[0], inputs[0].rows[item.ordinal - 1], catalogue.mapping.codePage),
-      id: item.itemCode.value, item: item.itemCode.value, branch: item.branch.value, label: item.displayLabel?.value,
-      missing: [!item.itemCode.value && 'item', !item.branch.value && 'branch'].filter((name): name is string => !!name),
-    }))));
+    rows.push(...await Promise.all(items.slice(index, index + 128).map(async (item) => {
+      // An unmapped catalogue branch is intentionally absent: it is neither a gap nor VALUE_UNKNOWN.
+      // A mapped branch with no value is a gap, and only blank or null marks it as a branch-only gap.
+      const branchGap = !!item.branch && !item.branch.value;
+      return {
+        ...await physical(inputs[0], inputs[0].rows[item.ordinal - 1], catalogue.mapping.codePage),
+        id: item.itemCode.value, item: item.itemCode.value, branch: item.branch?.value, label: item.displayLabel?.value,
+        catalogueBranchMissing: (branchGap && (item.branch!.state === 'blank' || item.branch!.state === 'null')) || undefined,
+        missing: [!item.itemCode.value && 'item', branchGap && 'branch'].filter((name): name is string => !!name),
+      };
+    })));
   }
   for (let index = 0; index < loanRows.length; index += 128) {
     rows.push(...await Promise.all(loanRows.slice(index, index + 128).map(async (row) => ({
       ...await physical(inputs[1], inputs[1].rows[row.ordinal - 1], loans.mapping.codePage),
       id: row.loanId.value, item: row.itemCode.value, branch: row.branch.value, borrower: row.borrowerRef.value,
+      borrowerBlank: (row.borrowerRef.state === 'blank' || row.borrowerRef.state === 'null') || undefined,
       issueDate: row.issueDate.value, returnDate: row.returnDate.value, returnState: row.returnDate.returnState,
       missing: [!row.loanId.value && 'id', !row.itemCode.value && 'item', !row.branch.value && 'branch',
         !row.borrowerRef.value && 'borrower', !row.issueDate.value && 'issueDate', row.returnDate.returnState === 'unknown' && 'returnDate']

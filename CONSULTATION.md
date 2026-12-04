@@ -127,3 +127,75 @@ AGY CLI reviewed exact foreground ownership and Windows Firefox isolation. Codex
 ## 2026-11-27 · LC-07 local closeout
 
 AGY reviewed the evidence boundary for the Visual FoxPro cross-browser run. Codex verified that a one-byte FPT change was refused and that valid replays matched across Windows Chromium and WSL Firefox. [AGY notes](references/agy/2026-11-27-lc07-local-closeout.md)
+
+
+## 2026-12-01 · Reviewed Cedar Street entry
+
+AGY reviewed the build binding, source reattachment, local case isolation and focus. Codex added the entry and measured it against the normal release path. [AGY review](references/agy/2026-12-01-reviewed-demo.md)
+
+
+## 2026-12-01 · Judge review and review-state fixes
+
+AGY reviewed the synthetic walkthrough against the published judging categories. Codex reproduced and fixed stale action and decision defaults and unresolved print access. The new video illustrates V2-O4 from the measured Proof view. [AGY notes](references/agy/2026-12-01-judge-review.md) · [Judge review](docs/judge-review.md)
+
+## 2026-12-01 · Kiro replay receipt
+
+AGY reviewed the proposed receipt contract and then the Kiro-written source. Codex adopted the byte-identity, field allowlist and invalidation checks. Both memo profiles passed repeat replay and cross-browser byte comparison. The recording uses the actual local download to show that the shelf check survives replay. [AGY review](references/agy/2026-12-01-replay-receipt.md) · [Verification gate](docs/proof/gates/lc-07-replay-receipt.md)
+
+## 2026-12-01 · NVDA and viewer protocol review
+
+AGY CLI and Kiro CLI independently reviewed the synthetic NVDA test plan. Their advice covered binding speech to each action, matching the downloaded JSON to the manifest, and retaining incomplete runs separately. The run captures fresh speech by checkpoint, checks the foreground browser before native keys, and stores the exact download and its hash with the attempt. The raw NVDA log preserves speech timestamps. The receipt disclosure test covers the known Cedar Street action and the English Windows browser and screen-reader pair.
+
+AGY also reviewed the viewer protocol. The facilitator reveals the same unannotated image, keeps a ten-second cutoff, and records verbatim anonymous answers before scoring. The viewer trial remains open. [NVDA evidence](docs/proof/accessibility.md) · [Viewer protocol](docs/proof/viewer-test.md)
+
+## 2026-12-02 · Offline judge evidence and clean build
+
+AGY advised testing a semantic change with recalculated hashes. Codex added altered evidence cases that preserved the reported counts and updated the dependent hashes while moving the hold or duplicating a physical key. Both failed. A second AGY review of the checker found the exact row, case and action checks consistent with the synthetic evidence scope. Kiro CLI authored the spec and initial checker. [Judge kit gate](docs/proof/gates/lc-07-judge-kit.md)
+
+## 2026-12-02 · Independent review and follow-up
+
+Codex, Kiro CLI and AGY CLI reviewed the local Claude report. The selected batch fixed canonical release replay, physical-row accounting, empty memo locators and pivot validity, then added the report-omission explanation and bundled verification path. AGY highlighted deterministic regeneration and consistent physical-row identity, then reviewed the implementation and narration draft. Both tested browser engines matched the new receipts. The remaining archive edge cases and broader navigation changes stay in the local review backlog. [Measured gate](docs/proof/gates/lc-07-review-hardening.md)
+
+## 2026-12-02 · Archive intake and browser revision safety
+
+AGY reviewed the design and implementation. The review checked coordinate projection for rotated reports, physically truncated FPT blocks versus size-limited blocks, and the autosave digest anchor after an editor releases and reacquires its lock. Codex verified that an imported branch with a higher revision number cannot replace the browser head. The separate case kept the decision journal, evidence basis and cited excerpts. Existing blank-space and decimal zero DBT pointers continue to follow their established blank behavior.
+
+## 2026-12-02 · Archive limits, equivalent report replacement and operator handoff
+
+AGY reviewed the remaining product findings. Codex applied its advice to count reports and memos in the shared limit, reject ambiguous replacement lines, and protect explicit holds recorded on other issues for the same row. AGY's bounded reread of the implemented report-matching and sheet code found no blockers. The raw responses and the initial full-review timeout are retained under the local product follow-up evidence directory. [Verification](docs/proof/gates/lc-07-product-followup.md)
+
+## 2026-12-03 · Decision validation and standalone integrity
+
+Antigravity CLI implemented the separate intake and focus assignment and reviewed Codex's decision and release changes. Its independent review checked hold and exclusion precedence, source-only labels, old-build print handling, and current-build canonical handoffs. Codex checked the resulting production build in Chromium and Firefox. The bundled focus regression found in production was corrected before final measurement. [Verification](docs/proof/gates/lc-07-dec3-review.md)
+
+### 2026-12-04 · Saved-case revision history
+
+AGY CLI reviewed the case file format and browser storage in a read-only consultation. Codex adopted digest-bound revision history, the transaction-level ancestry check, and cursor-based listing. A second AGY run found that a conflict during setup could replace the review screen with an error and that incomplete saved metadata could stop the list. Codex kept the review downloadable through that conflict and skips invalid summary metadata. The suggested reset of the storage opt-in state was unnecessary in the current UI because changing the opened case remounts the session. The test coverage includes the legacy file format, a separate editable copy, simultaneous tabs and direct IndexedDB writes.
+
+### 2026-12-04 · DBF numeric and PDF text intake
+
+AGY CLI compared the remaining review findings with the working tree. The existing report reconfirmation and catalogue branch regressions demonstrated that the two issues AGY suggested reopening were already covered. Codex added the missing `memo-limited` documentation, finished numeric normalization for bare decimal points, and bounded PDF text row geometry without changing the grouping rules. A second AGY review found no further actionable issue in those changes.
+
+### 2026-12-04 · Third Claude review follow-up
+
+AGY CLI independently confirmed the Kiro attribution errors, stale December 2 references, release ZIP mismatch and current-proof checker gaps. Codex adopted the supported corrections, documented the limit of standalone integrity, reused the app ZIP reader and writer in the kit checker, and required build-bound speech claims. The existing measured source remains the local submission candidate. [Build log](docs/proof/build-log.md)
+
+### 2026-12-04 · Operator recovery and release verification
+
+AGY CLI advised on focus targets, PDF stream cleanup and keeping source issues independent of precautionary overrides. Codex used stable focus targets for the six observed actions and used the PDF library's abort error so its worker can dispose cleanly. Lifting an override uses the existing superseding decision format with strict source-derived outcome checks, preserving the portable schema. AGY independently reviewed the domain and integrity changes. An exact ZIP sweep found a legacy printable column placement that needed compatibility handling. Codex retained both layouts and rechecked all 21 previous passing ZIPs. [Measured evidence](docs/proof/gates/lc-07-dec4-operator-review.md)
+
+### 2026-12-04 · Round-four measured build closeout
+
+AGY CLI independently checked the round-four review's Kiro attribution, stale proof wording and documented limits. Codex adopted the supported corrections, linked the current operator screen and kept the build's evidence tied to its recorded scope. The verifier compatibility and memo recovery issues were deferred in the Kiro follow-up spec. The current narrated preview remains local pending approval. AGY CLI cross-checked the final Kiro wording, proof checker and exact-byte attributes, and found no remaining issue in the reviewed scope. [Build log](docs/proof/build-log.md) · [Known limits](docs/proof/open-issues.md)
+
+### 2026-12-04 · Genuine-release verification
+
+AGY CLI traced the three failures to the distinction between the archived item and the exported alias. Codex used the archived item for source issue coverage and deleted-row references. For evidence closure, the verifier follows the writer's precedence between the explicit item on that decision and the item's snapshot value. AGY cross-checked the patch and reran all 47 focused release tests. [Verification](docs/proof/gates/lc-07-dec4-genuine-release.md)
+
+### 2026-12-04 · Memo recovery and remaining round-four fixes
+
+AGY CLI implemented file-level notice priority, report recovery, password guidance and the Verify and read-only UI changes. Codex tested error focus, notice priority and confirmed-control styling in Chromium, and confirmed shared memo block notices preserve independent row locators and pairing. AGY reviewed the combined source and found no remaining defect in the inspected paths. The verifier sweep retained all 26 previously accepted local ZIPs. [Verification](docs/proof/gates/lc-07-dec4-memo-recovery.md)
+
+### 2026-12-05 · PDF baseline tolerance and shelf-check integrity
+
+AGY CLI reviewed the proposed half-height PDF tolerance and identified a risk when nearby rows overlap horizontally at the widened boundary. Codex kept the existing tolerance and permits the extra range only for runs without heavy horizontal overlap against the row anchor. The regression set covers all reported drift levels and a close stacked-text case. AGY also confirmed that bundle-only verification cannot recover the code-page and date-policy risk inputs from the printable sheet. Codex bound the available sample facts and kept exact sample selection in original-file replay. [Verification](docs/proof/gates/lc-07-dec5-pdf-sample.md)

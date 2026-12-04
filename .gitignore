@@ -12,9 +12,13 @@ __pycache__/
 
 # Browser and test-runner output
 /.playwright-cli/
+/.playwright-mcp/
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# Private project reviews
+/review/
 
 # Local environment files and logs
 .env

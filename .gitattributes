@@ -1,0 +1,13 @@
+# Preserve the exact bytes used by vite.config.ts for the measured build ID.
+/src/** -text
+/index.html -text
+/vite.config.ts -text
+/tsconfig.json -text
+/package.json -text
+/package-lock.json -text
+
+# Vite embeds this file as text in the measured bundle.
+/docs/proof/reviewed-case.json -text
+
+# The independently approved fixture inventory also hashes file bytes.
+/fixtures/** -text

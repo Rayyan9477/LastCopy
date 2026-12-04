@@ -49,22 +49,30 @@ export function compareControl(input: CompareControlInput): CompareControlResult
   }
 
   if (lines.length) {
-    const byId = new Map(loans.map((loan) => [loan.id, loan]));
-    const exact = (line: ControlReportLine) => {
-      const loan = byId.get(line.loanId);
-      return loan?.item === line.item && loan.date === line.issueDate;
-    };
+    const byId = new Map<string, ControlLoan[]>();
+    for (const loan of [...loans].sort((a, b) => a.ordinal - b.ordinal)) {
+      const rows = byId.get(loan.id);
+      if (rows) rows.push(loan);
+      else byId.set(loan.id, [loan]);
+    }
+    const same = (loan: ControlLoan, line: ControlReportLine) => loan.item === line.item && loan.date === line.issueDate;
+    const exact = (line: ControlReportLine) => !!byId.get(line.loanId)?.some((loan) => same(loan, line));
+    const consumed = new Set<number>();
     const printed = new Set<string>();
     const unmatchedLines = new Map<string, CompareDifference>();
     const heldIds = new Set(held.map(({ id }) => id));
     const ordered = [...lines].sort((a, b) => Number(exact(b)) - Number(exact(a)) || a.id.localeCompare(b.id, 'en'));
     for (const line of ordered) {
-      const loan = byId.get(line.loanId);
-      if (!printed.has(line.loanId) && (loan || heldIds.has(line.loanId))) {
+      const rows = byId.get(line.loanId);
+      if (!printed.has(line.loanId) && (rows || heldIds.has(line.loanId))) {
         printed.add(line.loanId);
+        const loan = rows?.find((row) => same(row, line)) ?? rows?.[0];
         if (!loan) result.pending.push(line.id);
-        else if (exact(line)) result.matchedOrdinals.push(loan.ordinal);
-        else differences.push({ code: 'ATTRIBUTE_MISMATCH', subject: line.loanId, ordinals: [loan.ordinal], lineIds: [line.id] });
+        else {
+          consumed.add(loan.ordinal);
+          if (same(loan, line)) result.matchedOrdinals.push(loan.ordinal);
+          else differences.push({ code: 'ATTRIBUTE_MISMATCH', subject: line.loanId, ordinals: [loan.ordinal], lineIds: [line.id] });
+        }
       } else {
         const existing = unmatchedLines.get(line.loanId);
         if (existing) existing.lineIds.push(line.id);
@@ -72,8 +80,9 @@ export function compareControl(input: CompareControlInput): CompareControlResult
       }
     }
     for (const difference of unmatchedLines.values()) differences.push(difference);
-    for (const loan of loans) {
-      if (!printed.has(loan.id)) differences.push({ code: 'NOT_ON_REPORT', subject: loan.id, ordinals: [loan.ordinal], lineIds: [] });
+    for (const [id, rows] of byId) {
+      const ordinals = rows.filter(({ ordinal }) => !consumed.has(ordinal)).map(({ ordinal }) => ordinal);
+      if (ordinals.length) differences.push({ code: 'NOT_ON_REPORT', subject: id, ordinals, lineIds: [] });
     }
   }
   result.state = differences.length || result.pending.length ? 'discrepant' : 'matched';

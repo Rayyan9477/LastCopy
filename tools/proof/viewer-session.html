@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cedar Street viewer check</title>
+<style>
+  :root { font: 1.125rem/1.5 system-ui, sans-serif; color: #18392e; background: #f4f1e8; }
+  body { margin: 0; }
+  main { margin: auto; padding: 1.25rem; max-width: 90rem; }
+  section { max-width: 38rem; margin-inline: auto; }
+  section.trial { max-width: none; text-align: center; }
+  button, textarea { font: inherit; }
+  button { background: #18392e; color: white; border: 0; border-radius: .25rem; padding: .55rem .9rem; cursor: pointer; }
+  button:focus-visible, textarea:focus-visible { outline: .2rem solid #3659a4; outline-offset: .2rem; }
+  textarea { display: block; box-sizing: border-box; width: 100%; margin-block: .4rem .9rem; padding: .5rem; }
+  img { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(100dvh - 6rem); margin: 0 auto .5rem; }
+  [hidden] { display: none; }
+</style>
+<main>
+  <section id="ready">
+    <h1>Cedar Street viewer check</h1>
+    <p>Ask the viewer for consent to record anonymous notes. Read this question before revealing the image.</p>
+    <blockquote>What is the reconciliation result, and what should happen next?</blockquote>
+    <p>Hide the other viewers’ answers. End the trial when the viewer finishes speaking. The image closes at 10 seconds.</p>
+    <button id="start" type="button" disabled></button>
+    <p id="load-error" role="alert" hidden>Open this file within the Last Copy project so it can load the review image.</p>
+  </section>
+  <section id="trial" class="trial" hidden>
+    <img id="image" width="1440" height="1060" src="../../docs/proof/gates/lc-07-judge-reviewed.png" alt="Cedar Street review screen">
+    <button id="stop" type="button">Viewer finished speaking</button>
+  </section>
+  <section id="record" hidden>
+    <h2 id="elapsed"></h2>
+    <form id="answer-form">
+      <label for="answer">Exact words spoken before the cutoff</label>
+      <textarea id="answer" rows="4" aria-describedby="answer-help"></textarea>
+      <p id="answer-help">Include partial answers. Leave blank if there was no answer. Use no names or contact details.</p>
+      <button type="submit">Save anonymous response</button>
+    </form>
+  </section>
+  <section id="complete" hidden>
+    <h2>Three responses captured</h2>
+    <button id="export" type="button">Download anonymous responses</button>
+  </section>
+</main>
+<script>
+  const byId = (id) => document.getElementById(id);
+  const ready = byId('ready');
+  const trial = byId('trial');
+  const record = byId('record');
+  const complete = byId('complete');
+  const start = byId('start');
+  const stop = byId('stop');
+  const answer = byId('answer');
+  const exportButton = byId('export');
+  const viewers = ['A', 'B', 'C'];
+  const rows = [];
+  const limit = 10_000;
+  let shownAt;
+  let timer;
+  let seconds;
+
+  function finish() {
+    if (shownAt === undefined) return;
+    const duration = Math.min(performance.now() - shownAt, limit);
+    seconds = Math.round(duration / 100) / 10;
+    shownAt = undefined;
+    clearTimeout(timer);
+    trial.hidden = true;
+    record.hidden = false;
+    byId('elapsed').textContent = 'Viewer ' + viewers[rows.length] + ' · ' + seconds.toFixed(1) + ' seconds';
+    answer.focus();
+  }
+
+  function showReady() {
+    start.textContent = 'Reveal image for viewer ' + viewers[rows.length];
+    ready.hidden = false;
+    start.focus();
+  }
+
+  start.addEventListener('click', () => {
+    ready.hidden = true;
+    requestAnimationFrame(() => {
+      trial.hidden = false;
+      shownAt = performance.now();
+      timer = setTimeout(finish, limit);
+      stop.focus();
+    });
+  });
+  stop.addEventListener('click', finish);
+
+  byId('answer-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (record.hidden) return;
+    rows.push({ viewer: viewers[rows.length], seconds, answer: answer.value });
+    answer.value = '';
+    record.hidden = true;
+    if (rows.length < viewers.length) {
+      showReady();
+    } else {
+      complete.hidden = false;
+      exportButton.focus();
+    }
+  });
+
+  exportButton.addEventListener('click', () => {
+    const report = { protocol: 'cedar-street-10-second-viewer-check', cutoffSeconds: 10, responses: rows };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2) + '\n'], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'cedar-street-viewer-responses.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  byId('image').decode().then(() => {
+    start.disabled = false;
+    showReady();
+  }).catch(() => {
+    ready.hidden = false;
+    start.textContent = 'Reveal image';
+    byId('load-error').hidden = false;
+  });
+</script>
+</html>

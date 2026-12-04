@@ -1,7 +1,9 @@
 import { compareControl } from './control-comparison.ts';
 import type { CompareControlResult, DifferenceCode } from './control-comparison.ts';
-import { decisionEvidence, decisionHead, dependencySnapshot } from './decision-dependencies.ts';
+import { decisionEvidence, decisionHead, dependencySnapshot, equivalentReportDependencies } from './decision-dependencies.ts';
 import { sha256 } from './digests.ts';
+import { reviewLimits } from './review-limits.ts';
+import { validateDecision } from './decision-validation.ts';
 import { inScope, issueIdentity, openAt, overrideSeed, sourceIssues, unreferencedDeleted } from './review-rules.ts';
 import type { Decision, DisposedRow, Issue, IssueSeed, Journal, ReviewBase, RowKey } from './review-types.ts';
 
@@ -12,6 +14,8 @@ const diffText: Record<DifferenceCode, string> = {
   AGGREGATE_MISMATCH: 'The printed total differs from the comparable count.',
   SCOPE_INCOMPARABLE: 'The printed branch or control date differs from the case scope.',
 };
+export type SampleReason = 'Held row' | 'Code-page risk' | 'Date-policy risk' | 'Post-control issue date' | 'Deterministic draw';
+
 export interface ReviewRun {
   basisDigest: string;
   decisionSetDigest: string;
@@ -26,6 +30,15 @@ export interface ReviewRun {
   label: 'Source-only' | 'Reviewed with holds' | 'Reviewed, aggregate only' | 'Reviewed and reconciled';
   limits: string[];
   sample: RowKey[];
+  sampleReasons: ReadonlyMap<RowKey, SampleReason[]>;
+}
+
+export function canOverrideRow(base: ReviewBase, run: ReviewRun, key: RowKey): boolean {
+  const row = base.rowIndex.get(key);
+  // A memo notice describes a stale citation. The reviewer can replace it with other evidence.
+  return !!row && inScope(base, row) && !run.issues.some((issue) =>
+    issue.role !== 'report' && issue.code !== 'ROW_OVERRIDE' && issue.code !== 'MEMO_PAIRING_UNVERIFIED' && issue.state !== 'info'
+    && issue.state !== 'retired' && issue.rows.includes(key));
 }
 
 export async function reconcile(base: ReviewBase, journal: Journal): Promise<ReviewRun> {
@@ -33,10 +46,11 @@ export async function reconcile(base: ReviewBase, journal: Journal): Promise<Rev
   const latest = new Map(journal.decisions.map((decision) => [decision.issueKey, decision]));
   const eligible = unreferencedDeleted(base);
   const seeds = sourceIssues(base);
+  const rowsWithIssues = new Set(seeds.flatMap(({ rows }) => rows));
   for (const decision of latest.values()) {
     if (decision.code !== 'ROW_OVERRIDE') continue;
     const row = base.rowIndex.get(decision.subject as RowKey);
-    if (row && inScope(base, row)) seeds.push(overrideSeed(row));
+    if (row && inScope(base, row) && !rowsWithIssues.has(row.key)) seeds.push(overrideSeed(row));
   }
   async function evaluate(seed: IssueSeed): Promise<Issue> {
     const key = await issueIdentity(seed);
@@ -45,9 +59,18 @@ export async function reconcile(base: ReviewBase, journal: Journal): Promise<Rev
     if (!decision) return { ...seed, key, state: 'open' };
     const snapshot = dependencySnapshot(base, journal, seed, decision.outcomes, decision.citations, eligible);
     const currentDependencyDigest = await sha256(new TextEncoder().encode(snapshot));
-    const state = decision.dependencyDigest !== currentDependencyDigest ? 'stale'
+    const equivalent = decision.dependencyDigest !== currentDependencyDigest && equivalentReportDependencies(base, decision, snapshot);
+    const matches = decision.dependencyDigest === currentDependencyDigest || equivalent;
+    let validationProblem: string | undefined;
+    if (matches) {
+      try { validateDecision(base, journal, seed, decision, eligible, equivalent); }
+      catch (error) { validationProblem = error instanceof Error ? error.message : 'The decision could not be validated.'; }
+    }
+    const state = !matches || validationProblem ? 'stale'
       : decision.outcomes.some(({ outcome }) => outcome === 'hold') ? 'held' : 'resolved';
-    return { ...seed, key, state, decision, currentDependencyDigest, currentDependencySnapshot: state === 'stale' ? snapshot : undefined };
+    return { ...seed, key, state, decision, currentDependencyDigest: matches ? decision.dependencyDigest : currentDependencyDigest,
+      description: validationProblem ? seed.description + ' The recorded decision needs review. ' + validationProblem : seed.description,
+      currentDependencySnapshot: !matches ? snapshot : undefined };
   }
   const issues = await Promise.all(seeds.map(evaluate));
   const byRow = new Map<RowKey, Issue[]>();
@@ -135,21 +158,21 @@ export async function reconcile(base: ReviewBase, journal: Journal): Promise<Rev
   const label = compared.level === 'source-only' ? 'Source-only'
     : unresolved || state === 'discrepant' || loans.held || catalogue.held ? 'Reviewed with holds'
     : compared.level === 'aggregate' ? 'Reviewed, aggregate only' : 'Reviewed and reconciled';
-  const limits = [
-    ...(loanRows.some((row) => row.effectiveReturnState === 'closed-by-evidence') ? ['An administrative closure was accepted from independent evidence. No return date was asserted.'] : []),
-    ...(issued.length ? [issued.length + ' source-only movement(s) after the control date.'] : []),
-    ...(compared.level === 'aggregate' ? ['Control evidence covers the total only.'] : []),
-    ...(compared.level === 'source-only' ? ['A comparison requires a confirmed report for this branch and control date.'] : []),
-    ...(explained.some(({ code }) => code === 'NOT_ON_REPORT')
-      ? ['Control report omitted ' + explained.filter(({ code }) => code === 'NOT_ON_REPORT').length + (explained.filter(({ code }) => code === 'NOT_ON_REPORT').length === 1 ? ' loan' : ' loans') + '; independently confirmed.'] : []),
-    ...(base.prepared.sources.some(({ memo }) => memo?.state === 'confirmed') ? ['Memo pairing confirmed by the operator.'] : []),
-  ];
+  const limits = reviewLimits(base.prepared, compared.level, {
+    closures: loanRows.some((row) => row.effectiveReturnState === 'closed-by-evidence'),
+    issued: issued.length,
+    omissions: explained.filter(({ code }) => code === 'NOT_ON_REPORT').length,
+  });
   const flaggedItems = new Set(rows.filter(({ role, highBitUndeclared }) => role === 'catalogue' && highBitUndeclared).map(({ item }) => item));
-  const sample = new Set(rows.filter((row) => row.disposition === 'held').map(({ key }) => key));
+  const sampleReasons = new Map<RowKey, SampleReason[]>(rows.filter(({ disposition }) => disposition === 'held')
+    .map(({ key }) => [key, ['Held row']]));
   const drawn: DisposedRow[] = [];
   for (const row of loanRows.filter(({ disposition }) => disposition === 'accepted-open')) {
-    if (row.highBitUndeclared || flaggedItems.has(row.effectiveItem) || base.policySensitive.has(row.ordinal)
-        || (row.issueDate && row.issueDate > controlDate)) sample.add(row.key);
+    const reasons: SampleReason[] = [];
+    if (row.highBitUndeclared || flaggedItems.has(row.effectiveItem)) reasons.push('Code-page risk');
+    if (base.policySensitive.has(row.ordinal)) reasons.push('Date-policy risk');
+    if (row.issueDate && row.issueDate > controlDate) reasons.push('Post-control issue date');
+    if (reasons.length) sampleReasons.set(row.key, reasons);
     else drawn.push(row);
   }
   const ranked: { key: RowKey; hash: string }[] = [];
@@ -159,12 +182,12 @@ export async function reconcile(base: ReviewBase, journal: Journal): Promise<Rev
     }))));
   }
   ranked.sort((a, b) => a.hash < b.hash ? -1 : a.hash > b.hash ? 1 : 0);
-  for (const row of ranked.slice(0, 2)) sample.add(row.key);
+  for (const row of ranked.slice(0, 2)) sampleReasons.set(row.key, ['Deterministic draw']);
   return { basisDigest: base.basisDigest, decisionSetDigest, rows, issues, loans, catalogue,
     control: { ...compared, state, count: cohort.length, cohort: cohort.map(({ key }) => key),
       possible: [cohort.length, cohort.length + possible.size], explained: explained.length },
     rollForward: { opening: cohort.length, issued, returned, closedByEvidence, closing: loans.accepted },
-    label, limits, sample: [...sample],
+    label, limits, sample: [...sampleReasons.keys()], sampleReasons,
     carried: issues.filter(({ state, decision }) => (state === 'resolved' || state === 'held')
       && decision && decision.basisDigest !== base.basisDigest).length,
   };

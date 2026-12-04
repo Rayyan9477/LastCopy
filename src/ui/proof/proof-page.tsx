@@ -1,7 +1,9 @@
 import { currentBuild } from '../../domain/build.ts';
 
 type ErrorCheck = { variant: string; change: string; accepted: number; row: string[]; aggregate: string };
-type BrowserEvidence = { engine: string; version: string; replayed: number; businessDigest: string; requests: number; held: string[] };
+type BrowserEvidence = {
+  engine: string; version: string; replayed: number; businessDigest: string; requests: number; held: string[]; receiptSha256: string;
+};
 interface ProofReport {
   build: string; date: string;
   fixtures: { files: number; reproduced: number; tests: number; profiles: string[] };
@@ -53,6 +55,7 @@ export function ProofPage({ openDemo }: { openDemo: () => void }) {
           <p>✓ {item.replayed} matching replays · {item.requests} network requests after load · Held {item.held.join(', ')}</p>
           <code>{item.businessDigest}</code>
         </li>)}</ul>
+        <p>Both browsers downloaded byte-identical replay receipts. SHA-256 <code>{result.browsers[0]?.receiptSha256}</code></p>
       </section>
       <section className="card" aria-labelledby="access-title">
         <h2 id="access-title">Accessibility and recovery</h2>

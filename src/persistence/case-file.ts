@@ -10,6 +10,7 @@ import { journalDigest, readJournal, validRowKey } from './journal.ts';
 import { caseKey, hasText, isHash, isInteger, isObject, readJson, requireValue } from './validation.ts';
 
 export const caseFileLimit = 128 * 1024 * 1024;
+const maxCaseRevision = 2 ** 31 - 1;
 export interface Excerpt {
   locator: Locator;
   rawHex: string;
@@ -20,6 +21,7 @@ export interface CaseDocument {
   schema: 'lastcopy.case/1';
   caseId: string;
   revision: number;
+  ancestors?: string[];
   updatedAt: string;
   basis: ReleaseBasis;
   decisionSetDigest: string;
@@ -28,6 +30,15 @@ export interface CaseDocument {
   caseDigest: string;
 }
 export type SourceInventory = Pick<ReleaseBasis, 'originals' | 'unreadBytes'>;
+export interface CaseHead { revision: number; digest: string }
+
+/** The caller selects the head for the same case ID. A legacy document can match only its own revision. */
+export function continuesCase(doc: Pick<CaseDocument, 'revision' | 'caseDigest' | 'ancestors'>, head: CaseHead): boolean {
+  if (doc.revision === head.revision) return doc.caseDigest === head.digest;
+  if (doc.revision < head.revision || !doc.ancestors) return false;
+  const firstKnownRevision = doc.revision - doc.ancestors.length;
+  return head.revision >= firstKnownRevision && doc.ancestors[head.revision - firstKnownRevision] === head.digest;
+}
 
 const hexLookup = Array.from({ length: 256 }, (_, n) => n.toString(16).padStart(2, '0'));
 const hexString = (bytes: Uint8Array) => Array.from(bytes, (value) => hexLookup[value]).join('');
@@ -65,14 +76,18 @@ export async function makeCase(base: ReviewBase, journal: Journal, source: Sourc
     prepared: base.prepared, ...await basisDigests(base.prepared), originals: source.originals, unreadBytes: source.unreadBytes };
   requireValue(basis.basisDigest === base.basisDigest, 'The prepared case changed before save.');
   const decisionSetDigest = await journalDigest(basis, journal);
+  const sameEvidence = previous?.basis.basisDigest === basis.basisDigest && previous.decisionSetDigest === decisionSetDigest;
+  const priorExcerpts = previous?.caseId === caseId || sameEvidence ? previous?.excerpts : undefined;
   if (previous?.caseId !== caseId) previous = undefined;
   if (previous && previous.basis.basisDigest === basis.basisDigest && previous.decisionSetDigest === decisionSetDigest
       && previous.basis.app.build === currentBuild.build && previous.basis.app.version === currentBuild.version
       && previous.basis.rulesVersion === reviewRulesVersion) return previous;
+  requireValue(!previous || previous.revision < maxCaseRevision, 'The case revision limit has been reached. Open it as a separate case.');
   const fields: Omit<CaseDocument, 'caseDigest'> = {
     schema: 'lastcopy.case/1', caseId, revision: (previous?.revision ?? 0) + 1,
+    ...(previous ? { ancestors: [...(previous.ancestors ?? []), previous.caseDigest] } : {}),
     updatedAt: new Date().toISOString(), basis, journal, decisionSetDigest,
-    excerpts: citedExcerpts(base, journal, previous?.excerpts ?? []),
+    excerpts: citedExcerpts(base, journal, priorExcerpts ?? []),
   };
   return { ...fields, caseDigest: await digest(fields) };
 }
@@ -87,8 +102,13 @@ export async function decodeCase(bytes: Uint8Array): Promise<CaseDocument> {
   requireValue(bytes.length <= caseFileLimit, 'The case file exceeds 128 MiB.');
   const value = readJson(bytes, 'Case file');
   requireValue(isObject(value) && value.schema === 'lastcopy.case/1' && hasText(value.caseId) && caseKey.test(value.caseId)
-    && isInteger(value.revision, 1) && hasText(value.updatedAt) && Number.isFinite(Date.parse(value.updatedAt))
+    && isInteger(value.revision, 1) && value.revision <= maxCaseRevision && hasText(value.updatedAt) && Number.isFinite(Date.parse(value.updatedAt))
     && isHash(value.caseDigest) && isHash(value.decisionSetDigest) && Array.isArray(value.excerpts), 'Invalid Last Copy case file.');
+  if (value.ancestors !== undefined) {
+    requireValue(Array.isArray(value.ancestors) && value.ancestors.length > 0 && value.ancestors.length < value.revision
+      && value.ancestors.every(isHash) && !value.ancestors.includes(value.caseDigest)
+      && new Set(value.ancestors).size === value.ancestors.length, 'Invalid case revision history.');
+  }
   const { caseDigest, ...payload } = value;
   requireValue(await digest(payload) === caseDigest, 'The case file fingerprint does not match its contents.');
   const basis = await readBasis(value.basis);

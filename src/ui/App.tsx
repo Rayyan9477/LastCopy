@@ -1,3 +1,5 @@
+import { ReviewedDemo } from './review/reviewed-demo.tsx';
+import { reviewedDemoAvailable } from '../demo/reviewed-case.ts';
 import { ProofPage } from './proof/proof-page.tsx';
 import { OpenWorkspace } from './release/open-workspace.tsx';
 import { VerifyWorkspace } from './verify/verify-workspace.tsx';
@@ -16,7 +18,9 @@ const stages = [
   ['review', 'Reconciliation', 'Review loans and holds'],
 ] as const;
 
-function CaseWorkspace({ demo, saved, active }: { demo: boolean; saved: SavedMappings; active: boolean }) {
+function CaseWorkspace({ demo, saved, active, openReviewed }: {
+  demo: boolean; saved: SavedMappings; active: boolean; openReviewed?: () => void;
+}) {
   const setup = useSetup(demo, saved);
   const mappingAvailable = Boolean(setup.slots.catalogue.result && setup.slots.loans.result);
   const tables = [setup.slots.catalogue.result, setup.slots.loans.result].filter(Boolean).length;
@@ -48,6 +52,10 @@ function CaseWorkspace({ demo, saved, active }: { demo: boolean; saved: SavedMap
         {demo && <span className="tag demo-tag">Synthetic demo</span>}
       </header>
       {setup.error && <p role="alert" className="alert">{setup.error}</p>}
+      {setup.stage === 'sources' && openReviewed && <section className="card reviewed-entry" aria-label="Cedar Street example">
+        <div><h2>Explore a reviewed archive</h2><p>See what Cedar Street can migrate and what still needs a shelf check.</p></div>
+        <button type="button" className="primary" onClick={openReviewed}>Open reviewed Cedar Street</button>
+      </section>}
       {setup.stage === 'sources' && <Sources setup={setup} />}
       {setup.stage === 'mapping' && <MappingPanel setup={setup} />}
       {setup.stage === 'report' && <ReportPanel setup={setup} />}
@@ -67,19 +75,24 @@ function CaseWorkspace({ demo, saved, active }: { demo: boolean; saved: SavedMap
 }
 
 export function App() {
-  const [mode, setMode] = useState<'local' | 'demo' | 'open' | 'verify' | 'proof'>('local');
+  const [mode, setMode] = useState<'local' | 'demo' | 'reviewed' | 'open' | 'verify' | 'proof'>(() =>
+    new URLSearchParams(window.location.search).get('demo') === 'reviewed' ? 'reviewed' : 'local');
   const [demoRun, setDemoRun] = useState(0);
   const localMappings = useRef<SavedMappings>(new Map());
   const demoMappings = useRef<SavedMappings>(new Map());
 
   useEffect(() => {
-    if (mode !== 'open' && mode !== 'verify' && mode !== 'proof') return;
+    if (mode !== 'open' && mode !== 'verify' && mode !== 'proof' && mode !== 'reviewed') return;
     const heading = document.querySelector<HTMLElement>('#workbench .standalone h1');
     if (heading) { heading.tabIndex = -1; heading.focus(); }
   }, [mode]);
 
   function openDemo() {
     if (demoRun === 0) setDemoRun(1);
+    setMode('demo');
+  }
+  function startFreshDemo() {
+    resetDemo();
     setMode('demo');
   }
   function resetDemo() {
@@ -114,7 +127,9 @@ export function App() {
       {mode === 'open' && <OpenWorkspace />}
       {mode === 'verify' && <VerifyWorkspace />}
       {mode === 'proof' && <ProofPage openDemo={openDemo} />}
-      <div className="case-workspace" hidden={mode !== 'local'}><CaseWorkspace demo={false} active={mode === 'local'} saved={localMappings.current} /></div>
+      {mode === 'reviewed' && <ReviewedDemo openDemo={startFreshDemo} />}
+      <div className="case-workspace" hidden={mode !== 'local'}><CaseWorkspace demo={false} active={mode === 'local'} saved={localMappings.current}
+        openReviewed={reviewedDemoAvailable ? () => setMode('reviewed') : undefined} /></div>
       {demoRun > 0 && <div className="case-workspace" hidden={mode !== 'demo'}><CaseWorkspace key={demoRun} demo active={mode === 'demo'} saved={demoMappings.current} /></div>}
     </div>
   </>;

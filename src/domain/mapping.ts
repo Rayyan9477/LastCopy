@@ -16,7 +16,7 @@ interface MappingBase {
 }
 
 export type TableMapping = MappingBase & (
-  | { role: 'catalogue'; fields: MappingColumns & { displayLabel?: string } }
+  | { role: 'catalogue'; fields: { itemCode: string; branch?: string; displayLabel?: string } }
   | {
       role: 'loans';
       fields: MappingColumns & { loanId: string; borrowerRef: string; issueDate: string; returnDate: string };
@@ -46,6 +46,10 @@ export interface NormalizedLoan {
   returnDate: MappedReturn;
 }
 
+export const centuryPivotRange = { min: 0, max: 99 } as const;
+export const validCenturyPivot = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= centuryPivotRange.min && value <= centuryPivotRange.max;
+
 export const canReuseMapping = (mapping: TableMapping, schemaFingerprint: string | null, role: TableRole): boolean =>
   mapping.schemaFingerprint === schemaFingerprint && mapping.role === role;
 
@@ -54,10 +58,9 @@ export function mappingProblems(mapping: TableMapping, result: AdapterResult, sc
   const problems: string[] = [];
   const required = mapping.role === 'loans'
     ? ['itemCode', 'branch', 'loanId', 'borrowerRef', 'issueDate', 'returnDate']
-    : ['itemCode', 'branch'];
+    : ['itemCode', ...(mapping.fields.branch ? ['branch'] : []), ...(mapping.fields.displayLabel ? ['displayLabel'] : [])];
   const columns: Record<string, string | undefined> = mapping.fields;
-  const purposes = columns.displayLabel === undefined ? required : [...required, 'displayLabel'];
-  for (const purpose of purposes) {
+  for (const purpose of required) {
     const name = columns[purpose];
     const field = result.fields.find((field) => field.name === name && field.supported && !field.system);
     const date = purpose === 'issueDate' || purpose === 'returnDate';
@@ -65,9 +68,8 @@ export function mappingProblems(mapping: TableMapping, result: AdapterResult, sc
     if (!field || !compatible.includes(field.type)) {
       problems.push(`${purpose} must reference a compatible source field.`);
     } else if (date && field.type === 'C' && mapping.role === 'loans' && (
-      !mapping.characterDatePolicy || ('centuryPivot' in mapping.characterDatePolicy && (
-        !Number.isInteger(mapping.characterDatePolicy.centuryPivot) || mapping.characterDatePolicy.centuryPivot < 0 || mapping.characterDatePolicy.centuryPivot > 100
-      ))
+      !mapping.characterDatePolicy || ('centuryPivot' in mapping.characterDatePolicy
+        && !validCenturyPivot(mapping.characterDatePolicy.centuryPivot))
     )) {
       problems.push(`${purpose} requires an explicit character date policy.`);
     }
@@ -111,7 +113,7 @@ export function parseCharacterDate(text: string, policy: CharacterDatePolicy): s
   let year = Number(match[3]);
   if ('centuryPivot' in policy) {
     const pivot = policy.centuryPivot;
-    if (!Number.isInteger(pivot) || pivot < 0 || pivot > 100) return null;
+    if (!validCenturyPivot(pivot)) return null;
     year += year < pivot ? 2000 : 1900;
   }
   const monthFirst = policy.format.startsWith('MM');
@@ -138,6 +140,7 @@ export function locateMappedDate(
 }
 
 function isSerializedZero(bytes: Uint8Array, page: TableMapping['codePage']): boolean {
+  if (bytes.length && bytes.every((byte) => byte === 0)) return true;
   try {
     const content = decodeFieldText(bytes, page === 'leave-undecoded' ? 'windows-1252' : page, true);
     return /^(?:00000000|0000-00-00|00\/00\/(?:00|0000))$/u.test(content);
@@ -159,7 +162,7 @@ export function normalizeLoans(
     const explicitlyEmpty =
       (returned.state === 'blank' && noRecordedReturn.blank)
       || (returned.state === 'null' && noRecordedReturn.null)
-      || (returned.state === 'malformed' && noRecordedReturn.zeroDate
+      || ((returned.state === 'malformed' || returned.state === 'blank') && noRecordedReturn.zeroDate
           && isSerializedZero(getField(row, fields.returnDate).rawBytes, codePage));
     return {
       ordinal: row.ordinal, deleted: row.deleted, beyondDeclaredCount: row.beyondDeclaredCount,

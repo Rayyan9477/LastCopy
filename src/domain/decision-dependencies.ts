@@ -1,5 +1,7 @@
 import { canonicalJson, digest, reviewRulesVersion } from './digests.ts';
-import type { Citation, IssueSeed, Journal, ReviewBase, ReviewRow, RowDecision, RowKey } from './review-types.ts';
+import type { Citation, Decision, IssueSeed, Journal, ReviewBase, ReviewRow, RowDecision, RowKey } from './review-types.ts';
+import type { ControlLine } from '../evidence/control-lines.ts';
+import { isHash, isObject } from '../persistence/validation.ts';
 import { inScope, openAt, unreferencedDeleted } from './review-rules.ts';
 
 const cutoverRules = new Set<IssueSeed['code']>([
@@ -92,6 +94,51 @@ export function decisionDependencyInput(
 export function dependencySnapshot(base: ReviewBase, journal: Journal, issue: IssueSeed, outcomes: RowDecision[], citations: Citation[],
   eligible?: ReadonlySet<RowKey>) {
   return canonicalJson(decisionDependencyInput(base, journal, issue, outcomes, citations, eligible));
+}
+
+// Match typed evidence only when a different report has been confirmed. Keep the historical
+// dependency snapshot as authored and let the new basis bind the replacement source and coordinates.
+export function equivalentReportDependencies(base: ReviewBase, decision: Decision, currentSnapshot: string): boolean {
+  const { control, scopeComparison } = base.prepared;
+  if (control.kind !== 'report' || scopeComparison !== 'equal' || decision.basisDigest === base.basisDigest) return false;
+  if (!decision.citations.some(({ kind }) => kind === 'line' || kind === 'report-absence')
+      && decision.role !== 'report') return false;
+  const current = JSON.parse(currentSnapshot) as ReturnType<typeof decisionDependencyInput>;
+  const previous: unknown = JSON.parse(decision.dependencySnapshot);
+  if (!isObject(previous) || !Array.isArray(previous.evidence)) return false;
+
+  function replacement(old: unknown): ControlLine | undefined {
+    if (!isObject(old) || !isHash(old.reportHash)
+        || old.independence !== 'parser-independent' || typeof old.confirmedBy !== 'string' || !old.confirmedBy.trim()) return;
+    const candidates = base.lines.filter((line) => line.reportHash === controlHash
+      && (line.kind === 'total' ? old.kind === 'total' : old.kind === 'loan' && old.loanId === line.loanId));
+    if (candidates.length !== 1) return;
+    const [line] = candidates;
+    if (old.reportHash === controlHash && (old.id !== line.id || old.page !== line.page
+        || canonicalJson(old.region) !== canonicalJson(line.region))) return;
+    if (line.kind === 'total' ? old.total === line.total : old.item === line.item && old.issueDate === line.issueDate) return line;
+  }
+
+  const controlHash = control.hash;
+  const oldEvidence: unknown[] = previous.evidence;
+  const evidence = current.evidence.map((entry, index) => {
+    const old = oldEvidence[index];
+    if (!isObject(old) || !isObject(old.value) || canonicalJson(old.citation) !== canonicalJson(entry.citation)) return entry;
+    const { citation, value } = entry;
+    if (citation.kind === 'line' && old.value.id === citation.id && replacement(old.value)) return { ...entry, value: old.value };
+    if (citation.kind === 'report-absence' && value && 'report' in value && value.report === controlHash
+        && isHash(old.value.report) && old.value.report !== controlHash && value.loan === old.value.loan
+        && value.branch === old.value.branch && value.controlDate === old.value.controlDate) {
+      return { ...entry, value: { ...value, report: old.value.report } };
+    }
+    return entry;
+  });
+  const previousLines = Array.isArray(previous.reportLines) ? previous.reportLines as unknown[] : [];
+  const reportLines = current.reportLines?.map((line, index) => {
+    const old = previousLines[index];
+    return line && replacement(old)?.id === line.id ? old : line;
+  });
+  return canonicalJson({ ...current, evidence, reportLines }) === decision.dependencySnapshot;
 }
 
 

@@ -25,7 +25,7 @@ Code, tests, fixtures and copy all hold these:
 
 ## Tool roles
 
-Kiro, Codex CLI and AGY CLI build this project; HANDOFF.md assigns them. Kiro use is a contest requirement, so every coding task (LC-01 to LC-06) meets the Kiro floor in IMPLEMENTATION-PLAN.md, starting from its Kiro spec in `.kiro/specs/`. Each milestone gate is reviewed by a different tool from the one that built it. Consultant output stays advisory until CONSULTATION.md records a disposition.
+The early archive milestones used Codex and AGY while Kiro was deferred. Observed Kiro CLI work began on December 1 with the replay receipt. For new Kiro implementation, keep the requirements, design and tasks in `.kiro/specs/` before editing source, and record actual hook and test execution. Use a different tool to verify the result. Consultant output stays advisory until CONSULTATION.md records a disposition. The historical plan and actual tool history are recorded separately. [Kiro evidence](docs/proof/kiro.md)
 
 ## Evidence
 

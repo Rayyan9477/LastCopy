@@ -14,7 +14,7 @@ export function normalizeCatalogue(
   return source.rows.map((row) => ({
     ordinal: row.ordinal, deleted: row.deleted, beyondDeclaredCount: row.beyondDeclaredCount,
     itemCode: locateMappedField(source, row, mapping.fields.itemCode, mapping.codePage),
-    branch: locateMappedField(source, row, mapping.fields.branch, mapping.codePage),
+    branch: mapping.fields.branch ? locateMappedField(source, row, mapping.fields.branch, mapping.codePage) : undefined,
     displayLabel: mapping.fields.displayLabel
       ? locateMappedField(source, row, mapping.fields.displayLabel, mapping.codePage) : undefined,
   }));
