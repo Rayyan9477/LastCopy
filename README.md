@@ -8,7 +8,9 @@ In Cedar Street, all **18 printed loans match**. **L-1020** still needs a shelf 
 
 ## Try the Cedar Street review
 
-Run these commands from the repository root with Node 24 and npm:
+[Open the reviewed Cedar Street case](https://last-copy-8b7b4305.vercel.app/?demo=reviewed). It requires no account.
+
+To run a local copy, use Node 24 and npm from the repository root:
 
 ```sh
 npm ci

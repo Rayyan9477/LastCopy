@@ -1,6 +1,4 @@
-# Last Copy Devpost draft
-
-**Category** Resurrection
+# Last Copy project overview
 
 ## What it does
 
@@ -14,7 +12,7 @@ NVDA 2026.3.1 with Google Chrome passed all 14 speech checkpoints on build `8b7b
 
 In a synthetic builder comparison, Excel 16.0's direct DBF import showed 23 of 24 physical loan rows. Last Copy accounted for all 24, including the deletion-flagged row. Both review paths identified the held orphan. [Builder baseline](proof/results.md)
 
-## Judge walkthrough
+## Cedar Street walkthrough
 
 [Open the hosted Cedar Street walkthrough](https://last-copy-8b7b4305.vercel.app/?demo=reviewed). No sign-in is required.
 
@@ -29,7 +27,7 @@ In a synthetic builder comparison, Excel 16.0's direct DBF import showed 23 of 2
 
 Kiro CLI's requirements-first workflow wrote the replay-receipt spec before implementation. Kiro then added the JSON builder, connected it to verified replay and implemented the download and input invalidation in the Verify screen. Kiro wrote Cedar Street tests for both memo formats, including repeatability, altered source files and separate physical rows with the same loan ID. Codex tested the browser downloads independently and AGY CLI reviewed the code and demo path. [Kiro evidence](proof/kiro.md)
 
-Kiro also specified and wrote the initial offline evidence checker. It checks a locally packaged synthetic evidence folder offline. Judges can reproduce the receipt in the app through **Verify release**. Codex tightened those checks and verified that altered artifacts fail, including a swapped hold with updated hashes. AGY CLI reviewed the checker. [Judge kit spec](../.kiro/specs/judge-evidence/tasks.md)
+Kiro also specified and wrote the initial checker for the locally packaged synthetic evidence. Anyone can reproduce the receipt in the app through **Verify release**. Codex tightened those checks and verified that altered artifacts fail, including a swapped hold with updated hashes. AGY CLI reviewed the checker. [Evidence kit spec](../.kiro/specs/judge-evidence/tasks.md)
 
 In the release-hardening round, Kiro CLI wrote the requirements first, then fast-check regressions, then the implementation. One property showed an eligible physical row disappearing when it shared a loan ID with a matching row. The fix keeps a separate result per physical row. A second property showed that replay needed to compare the printable output bytes before issuing a receipt. Kiro reused the release generator for that check. The workspace steering kept the approved fixture answer key and exact-byte proof rules visible in the session. The December 3 Kiro CLI session recorded both startup hooks and matched their outputs to the fixture check and focused test results. [Observed Kiro startup](proof/kiro-hooks/2026-12-03-session-start.json) · [Hardening spec](../.kiro/specs/release-hardening/tasks.md) · [Kiro evidence](proof/kiro.md)
 
@@ -37,11 +35,4 @@ In the release-hardening round, Kiro CLI wrote the requirements first, then fast
 
 Codex, Antigravity (AGY), Claude Code (planning and reviews), and Copilot SDK (repository hygiene, Nov 29) assisted alongside Kiro CLI. TypeScript, React, Vite, PDF.js, fflate, the self-hosted font packages and the test tooling are pre-existing dependencies. Cedar Street and its variants are original synthetic fixture inputs.
 
-## Submission prerequisites
-
-- Include the Kiro usage write-up and the root `.kiro` specs, steering and hooks with the approved source.
-- Publish the licensed public GitHub source and the hosted demo after authorization. Check the hostile or unsupported inputs and the full Cedar Street journey against the clean deployed origin. Keep the hosted demo usable through the end of judging.
-- Review the local 2:25 walkthrough of frozen build `8b7b4305` with English captions and synthetic narration. Upload the approved walkthrough to a public YouTube URL after authorization.
-- Add the verified app, repository and video URLs to the Devpost form. Re-read the rules on submission day. The submission deadline is December 4, 2026, at 2:00 p.m. Pacific (December 5, 03:00 PKT). [Official rules](https://kiroween.devpost.com/rules)
-
-See the [launch checklist](launch-checklist.md) for ownership, access and approval steps. Independent viewer timing remains deferred.
+See the [release checklist](launch-checklist.md) for deployment verification and publication approvals. Independent viewer timing remains deferred.

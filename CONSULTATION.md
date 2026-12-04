@@ -1,16 +1,16 @@
 # AGY consultations and dispositions
 
-AGY output is advisory. This document records what was adopted, refined or rejected, and why. Official contest and platform requirements are sourced independently and dated in [README.md](README.md), [PRODUCT.md](PRODUCT.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
+AGY output is advisory. This document records what was adopted, refined or rejected, and why. See [product requirements](PRODUCT.md) and [architecture](ARCHITECTURE.md) for the current requirements and decisions.
 
 ## 2026-11-25: independent planning review
 
-**Run.** Claude Code reviewed the plan as hackathon judge, tool-library operator and migration systems reviewer, recording its own hypotheses before consulting AGY. The fresh AGY CLI consultation (v1.5.17) used a sanitized, synthetic 780-word brief, piped to `agy --disable-slash-commands --output-format json --print-timeout 240s` from an empty scratch directory. Result: conversation `cc412a9d-8bc9-4699-8ee0-330bfd73cfc1`, status SUCCESS, 143.7 s, 1 turn, no files written. Raw text: [brief](references/agy/2026-11-25-brief.md), [response](references/agy/2026-11-25-response.md). The user approved applying the review on the same day.
+**Run.** Claude Code reviewed the plan from operator and migration-system perspectives before consulting AGY. The AGY CLI consultation (v1.5.17) used a sanitized, synthetic 780-word brief, piped to `agy --disable-slash-commands --output-format json --print-timeout 240s` from an empty scratch directory. Conversation `cc412a9d-8bc9-4699-8ee0-330bfd73cfc1` succeeded in 143.7 seconds in one turn with no files written. The user approved applying the review on the same day. [Brief](references/agy/2026-11-25-brief.md) · [Response](references/agy/2026-11-25-response.md)
 
 **Review findings applied**
 
 | Finding | Change | Where |
 |---|---|---|
-| Kiro access and hackathon credits unproven; credit form closes Dec 1 12:00 PT | Human actions before agents start; Kiro floor K1-K6 | HANDOFF.md, IMPLEMENTATION-PLAN.md |
+| Kiro access was unverified during planning | The owner later confirmed Kiro CLI sign-in | HANDOFF.md, IMPLEMENTATION-PLAN.md |
 | Schedule had expired (LC-01 planned Nov 21-24) | Re-baselined M0-M6 with demo checkpoint DC1 | IMPLEMENTATION-PLAN.md |
 | Kiro specs and steering scheduled last | Kiro spec before each task's code, from LC-01 | IMPLEMENTATION-PLAN.md |
 | Count-only comparison hides offsetting row errors | Row-keyed comparison, row corroboration, offsetting suite V2-O1 to V2-O4 | DATA-FLOW.md, FIXTURES.md |
@@ -65,7 +65,7 @@ Still needing live verification: Visual FoxPro `_NullFlags` bit order as written
 
 ## 2026-11-21: initial consultation (historical)
 
-AGY CLI was consulted through the locally installed Gemini Companion bridge with the AGY engine, task `task-mwpiiu0g-5c0253aba0`, status 0, about 2m34s, with no touched files reported. Raw text: [brief](references/agy/brief.md), [response](references/agy/review.md). The 2026-11-25 review re-verified the Kiro surfaces and the IDE-only property-based testing claim.
+AGY CLI was consulted through the locally installed Gemini Companion bridge with the AGY engine, task `task-mwpiiu0g-5c0253aba0`, status 0, about 2m34s, with no touched files reported. The 2026-11-25 review re-verified the Kiro surfaces and the IDE-only property-based testing claim. [Archived brief](references/agy/brief.md) · [Archived response](references/agy/review.md)
 
 | AGY observation | Disposition |
 |---|---|

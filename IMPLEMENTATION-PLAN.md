@@ -10,7 +10,7 @@ This is the original milestone plan. Follow [AGENTS.md](AGENTS.md) for current e
 
 ## Original Kiro targets and observed status
 
-Kiro use is a contest requirement. The table preserves the original goals and records where actual execution differed.
+The table records the original Kiro goals and the work completed.
 
 | ID | Original target | Observed status |
 |---|---|---|
@@ -28,7 +28,7 @@ The workspace hook definitions follow the [Kiro CLI hooks documentation](https:/
 - Exactly two supported profiles plus fallback B2, with the bounded type sets in ARCHITECTURE.md.
 - Raw files and released snapshots are immutable. No legacy code executes, and no active PDF content renders.
 - No claim of physical authenticity, repaired unknown data or certified decommissioning.
-- This is new entrant work; pre-existing dependencies are disclosed.
+- Pre-existing dependencies are disclosed.
 - Full scope is kept across build slices.
 - Local work only: deployment, pushes, account changes and publication need the user's explicit go-ahead.
 
@@ -261,12 +261,12 @@ LC-03 produces the inputs (mapping, policy evidence, ControlLines, scope). LC-04
 
 **Fallback:** mobile may ship as a read-only review if time runs short. Mobile is a DESIGN item, not a requirement.
 
-### LC-07 Baseline, launch and submission
+### LC-07 Baseline, launch and release documentation
 
 **Outputs:**
 - `docs/proof/results.md`;
 - final README;
-- `docs/submission.md` (Devpost text and the Kiro write-up);
+- `docs/submission.md` (project overview and development record);
 - the video.
 
 **Pass/fail checks**
@@ -274,10 +274,9 @@ LC-03 produces the inputs (mapping, policy evidence, ControlLines, scope). LC-04
 1. The baseline protocol in PRODUCT.md is run, with participants or by the builder with the bias disclosed. `results.md` reports counts and context only.
 2. With the user's go-ahead, deploy the static build, then run the Cedar Street journey and the egress test against the live URL from a clean browser profile.
 3. With the user's go-ahead, publish the public GitHub repository: license detected in the About panel, `.kiro/` at the root and not ignored, run instructions in the README.
-4. The video is under 3:00, public on YouTube, shows the app working, and uses no third-party music or trademarks without permission.
-5. The Devpost entry is filed in Resurrection, with the description, the Kiro write-up and all links, and submitted by Dec 4 20:00 PKT. The rules are re-verified on submission day.
-6. The AGY pre-submission consultation is recorded.
-7. The judge build stays available until Jan 30 2027 02:00 PKT.
+4. The short video shows the app working and uses third-party material only with permission.
+5. The release overview links the runnable app and the development evidence.
+6. The AGY release consultation is recorded.
 
 ## Fixture coverage
 
@@ -299,7 +298,7 @@ Checks that do not depend on a fixture: worker race and cancel (LC-02); commit c
 
 | Time | Content | Criterion |
 |---|---|---|
-| 0:00-0:15 | A record from the dead app as its users saw it: "The system is gone. Its last copy still knows who has the drill." | Theme check, Presentation |
+| 0:00-0:15 | A record from the retired app as its users saw it: "The system is gone. Its last copy still knows who has the drill." | Context, presentation |
 | 0:15-0:40 | Drop the files; both profiles detected; coverage 24 of 24; code-page choice shown | Design, Impact |
 | 0:40-1:05 | 16 against 18; alias and duplicate traced to source bytes and report lines; decide | Design, Innovation |
 | 1:05-1:25 | **18 = 18. Not done.** L-1020 held; why the old report missed it; print the shelf sheet | Innovation, Impact |
@@ -307,16 +306,13 @@ Checks that do not depend on a fixture: worker race and cancel (LC-02); commit c
 | 1:45-2:20 | Kiro: EARS spec, a property-based counterexample shrunk and fixed, the answer-key guard hook firing, steering | Technological Implementation |
 | 2:20-2:40 | Measured fixture results on the proof page; who it is for; open source; works offline | Impact, Presentation |
 
-## Submission checklist
+## Release checklist
 
-- [ ] Rules re-read on submission day; deadline Dec 4 2:00 pm PT (Dec 5 03:00 PKT)
 - [ ] Functional URL tested from a clean profile
 - [ ] Public GitHub repository, license visible in About, `.kiro/` at root and tracked
-- [ ] Video public on YouTube, under 3:00
+- [ ] Short walkthrough shows the actual app
 - [ ] Description and Kiro write-up in English
-- [ ] Category: Resurrection; bonus entries only if separately authorized
 - [ ] Pre-existing dependencies and AI-assisted planning disclosed
-- [ ] Judge build kept live until Jan 30 2027 02:00 PKT
 
 ## Requirement coverage
 

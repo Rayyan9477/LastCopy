@@ -19,12 +19,12 @@ The differentiator is **18 = 18. Not done.** A converter recovers cells and a sp
 | D5 | The Cedar Street report lists all 18 open loans plus a total; variant V1 is aggregate-only. | Review default |
 | D6 | Requirements LC-R03 to LC-R10 revised and LC-R11 (verification sheet) added. | Review default |
 | D7 | The case file is the portable review state; IndexedDB holds only an autosave copy of it. | Review default |
-| D8 | The owner froze the measured build `8b7b4305` locally, and the follow-up NVDA run passed on those exact assets. Bonus entries (blog, social post) need separate authorization. | Review default |
+| D8 | The owner froze the measured build `8b7b4305` locally, and the follow-up NVDA run passed on those exact assets. | Review default |
 | D9 | MIT license for code and original fixtures unless the user picks another OSI license before publication. | Planning default |
 
 On 2026-11-25 the user approved applying the review. "Review default" rows follow its recommendations; the user can override any of them before the milestone that consumes it.
 
-## Contest setup history
+## Development tool history
 
 The owner deferred Kiro during the first development milestones, then confirmed CLI sign-in on December 1. The observed Kiro contributions started with the replay receipt and expanded to the evidence checker and release hardening. The owner approved the 69-file answer-key checksum before LC-02 parser work. [Kiro evidence](docs/proof/kiro.md) · [Approval record](docs/proof/build-log.md)
 
@@ -46,7 +46,7 @@ Open the Cedar Street fixture and trace a row to its source bytes. Resolve an al
 ## Read in this order
 
 1. [AGENTS.md](AGENTS.md): invariants, answer-key rule, tool roles, evidence.
-2. [PRODUCT.md](PRODUCT.md): audience, requirements, success measures, judging map.
+2. [PRODUCT.md](PRODUCT.md): audience, requirements, success measures and product evidence.
 3. [FIXTURES.md](FIXTURES.md): the answer key and how it is produced independently of the parser.
 4. [ARCHITECTURE.md](ARCHITECTURE.md) and [DATA-FLOW.md](DATA-FLOW.md): components and contracts.
 5. [WORKFLOWS.md](WORKFLOWS.md) and [DESIGN.md](DESIGN.md): journey, states and treatments.
@@ -60,4 +60,4 @@ Open the Cedar Street fixture and trace a row to its source bytes. Resolve an al
 | Firefox | Native Windows startup retests exited before navigation. WSL Firefox passed both memo profiles and Cedar Street replay on the measured build. [Firefox and replay evidence](docs/proof/gates/lc-07-dec5-pdf-sample.md) |
 | Independent hero timing | Deferred. The [viewer protocol](docs/proof/viewer-test.md) is ready. The [accessibility record](docs/proof/accessibility.md) tracks the latest NVDA walkthrough and current build checks. |
 | Counterbalanced participant baseline | [Protocol and score sheet](docs/proof/participant-baseline.md) ready. The builder comparison is recorded in [results](docs/proof/results.md). |
-| Deployment, clean-profile live verification, public repository, public video and Devpost filing | See the [owner launch checklist](docs/launch-checklist.md) for access, approvals and actual Kiro evidence. |
+| Ongoing release checks | See the [launch checklist](docs/launch-checklist.md) for the hosted build and release verification. |

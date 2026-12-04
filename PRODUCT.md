@@ -2,7 +2,7 @@
 
 ## Direction
 
-In this entry, Resurrection means bringing a dead database back long enough to testify. A community tool library has retired the xBase-era desktop application that ran its lending desk. Its DBF archive and its last printed loans report are the only remaining records of who has which tool. Last Copy reads the archive in the browser, compares it with the report, and gives the volunteer custodian an opening balance for the new system that holds up row by row.
+A community tool library has retired the xBase-era desktop application that ran its lending desk. Its DBF archive and its last printed loans report are the only remaining records of who has which tool. Last Copy reads the archive in the browser, compares it with the report, and gives the volunteer custodian an opening balance for the new system that holds up row by row.
 
 | Approach | What the custodian still has to do |
 |---|---|
@@ -11,7 +11,7 @@ In this entry, Resurrection means bringing a dead database back long enough to t
 | Emulating the old application | Make the migration decision the old software never made |
 | **Last Copy** | Review the exceptions it raises with source bytes and report lines side by side, then hand off a register whose manifest binds every input and decision |
 
-**18 = 18. Not done.** In the demo the report and the register both count 18 open loans. Last Copy still labels the release *Reviewed with holds* because one loan the old report could not see is unaccounted for, and it prints the shelf check that settles it. Earlier Kiroween winners such as [Faxi](https://kiroween-2025.devpost.com/project-gallery) served a specific audience through an old medium; Last Copy does that for a migration decision.
+In the demo, the report and the register both count 18 open loans. Last Copy labels the release *Reviewed with holds* because a loan omitted by the old report is still unresolved. The app prepares a printable shelf check for the tool.
 
 ## Audience, job and outcome
 
@@ -32,7 +32,7 @@ In this entry, Resurrection means bringing a dead database back long enough to t
 | LC-R07 | Human resolutions | Accept, exclude or hold with cited evidence: source row, report line, shelf check, borrower confirmation or a recorded policy. A decision stays valid only while the evidence it relied on is unchanged; otherwise it becomes stale and visible. Deleted rows leave the held state only by decision. Revision history is kept. |
 | LC-R08 | Migration outputs | Catalogue and loan register at the cutover date, exceptions, review CSV, printable handoff, verification sheet, `basis.json`, `decisions.jsonl` and a manifest that binds sources, basis, decisions and outputs. The release label is derived (DATA-FLOW.md). |
 | LC-R09 | Repeatable cases | The case file carries the full review state. Reopen it or hand it to a second operator, reattach originals by hash, and verify a release by integrity (bundle alone) and by replay (bundle plus originals). Local autosave is optional crash recovery. |
-| LC-R10 | Judge-ready proof | Original fixtures for both profiles with an answer key signed off before parser code, seeded negative and offsetting-error suites, an in-app proof page of measured fixture results, a manual baseline protocol, an accessible runnable demo, and Kiro build evidence from the first task. |
+| LC-R10 | Reproducible proof | Original fixtures for both profiles with an answer key signed off before parser code, seeded negative and offsetting-error suites, an in-app proof page of measured fixture results, a manual baseline protocol, an accessible runnable demo, and a record of Kiro's work. |
 | LC-R11 | Physical verification sheet | A printable shelf-check list covering every held row, accepted rows in the risk categories defined in DATA-FLOW.md, and two accepted rows from a deterministic draw. Results entered back become system-independent evidence. |
 
 The first build slice runs one known archive through every stage so the assumptions are tested together; it removes no requirement. Repairs outside the two profiles surface as unsupported. A restored value is claimed only when the source holds it.
@@ -72,14 +72,12 @@ All are measured on fixtures and always labelled synthetic.
 
 Measure the manual baseline against Last Copy on mirrored fixtures (same structure, different IDs) in counterbalanced order, with one to three participants who did not build the app. Record active minutes, rows classified correctly, whether the orphan was found, and wrongly carried loans. Without volunteers, the builder runs the protocol and discloses the bias. Novelty and usability remain hypotheses until pilot evidence exists. Savings or adoption are never reported from synthetic fixtures.
 
-## Judging map
+## Product evidence
 
-Verified against the [official rules](https://kiroween.devpost.com/rules) on 2026-11-25. Stage One is a pass/fail check that the project fits the theme and reasonably applies Kiro; insufficient Kiro use can disqualify. Stage Two weighs five criteria equally, and judges may score from the video and description alone.
-
-| Criterion | Evidence Last Copy shows |
+| Area | Evidence Last Copy shows |
 |---|---|
 | Potential Impact | A real custodian decision, the held loan and its shelf check, measured fixture results, the baseline protocol |
-| Technological Implementation | Kiro specs before code, steering, hooks, IDE property-based tests with the defects they found, and an honest tool split in `docs/proof/kiro.md` |
+| Implementation | Kiro CLI specs, steering, observed hooks and property-based tests. [Kiro evidence](docs/proof/kiro.md) |
 | Design | One-glance hero comparison, source-to-decision flow, keyboard and print paths |
-| Innovation/Idea | Reconciliation that refuses a coincidental total, closed by system-independent evidence |
-| Presentation | A 2:40 video running from dead record to held loan to verified handoff |
+| Reconciliation | Row-level checks detect a coincidental total. A physical shelf check can resolve the outstanding hold. |
+| Walkthrough | The Cedar Street demo follows the archive from intake to the verified handoff. |

@@ -1,6 +1,6 @@
 # Last Copy working instructions
 
-Last Copy is a Kiroween 2026 Resurrection entry: a browser-local workbench that reads a retired tool library's DBF archive, reconciles it with the legacy printed loans report and exports a reviewed loan register with explicit holds.
+Last Copy is a browser-local workbench that reads a retired tool library's DBF archive, reconciles it with the legacy printed loans report and exports a reviewed loan register with explicit holds.
 
 ## Before each task
 
@@ -33,4 +33,4 @@ Log every work session in `docs/proof/build-log.md`: date, tool and surface, tas
 
 ## Boundaries
 
-Local work only. Deployment, publication, GitHub pushes, account changes, credit requests, financial actions and uploads of user data each need the user's explicit go-ahead in the current session. Disclose pre-existing dependencies, and re-verify the official rules before submission.
+Local work only. Deployment, publication, GitHub pushes, account changes, credit requests, financial actions and uploads of user data each need the user's explicit go-ahead in the current session. Disclose pre-existing dependencies.

@@ -1,8 +1,8 @@
 # Original AGY review excerpt
 
-November 21, 2026. AGY CLI task task-mwpiiu0g-5c0253aba0. This is historical advisory output. For final dispositions, read [CONSULTATION.md](../../CONSULTATION.md).
+November 21, 2026. AGY CLI task task-mwpiiu0g-5c0253aba0. This is historical advisory output with publication details edited. For final dispositions, read [CONSULTATION.md](../../CONSULTATION.md).
 
-## 1. Last Copy | Kiroween (Resurrection Track)
+## 1. Last Copy
 
 ### 1. Strongest Refinement from Real Alternatives
 * **Discarded Alternative A: Generic DBF-to-CSV/SQLite Transpiler.** File format dumps are commodities (e.g., Tembrica, `dbfread`). They carry zero domain empathy, ignore relational context across unlinked files, and fail to solve the actual community crisis: *unreturned active loans lost in legacy soft-deletions*.
@@ -85,8 +85,8 @@ The operator reaches the **"Decommissioning Sign-Off"** screen. On the left, a h
 
 ---
 
-### 6. Honest Judging Evidence & Compliance
-* **Official Rules Reality**: Kiroween requires a functional URL, open-source repository, demo video under 3 minutes, and direct proof of Kiro IDE usage via the committed `.kiro` directory.
+### 6. Release Evidence
+* **Release evidence**: The review called for a functional URL, a public source repository, a short workflow recording and development evidence in the committed `.kiro` directory.
 * **Verifiable `.kiro` Artifacts**:
   * `.kiro/specs/dbf-binary-spec.md`: Formal BNF grammar and byte layout definitions for dBASE III+ and FoxPro.
   * `.kiro/steering/decoding-invariants.md`: Explicit agent guidance mandating defensive parsing of `0x2A` deletion bytes and code-page fallbacks.

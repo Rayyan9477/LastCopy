@@ -1,6 +1,6 @@
 # Kiro evidence
 
-On December 1, 2026, the owner confirmed that Kiro CLI was installed and signed in. The Usage dashboard previously showed the 4,000-credit Kiroween grant. The project verified native Windows Kiro CLI 3.8.0 by running it in the Last Copy workspace.
+On December 1, 2026, the owner confirmed that Kiro CLI was installed and signed in. The project verified native Windows Kiro CLI 3.8.0 by running it in the Last Copy workspace.
 
 ## Replay receipt
 

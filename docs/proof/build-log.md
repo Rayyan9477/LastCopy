@@ -66,7 +66,7 @@ Typecheck, 91 tests and Vite build passed. Chromium 159 closed a tab with a pend
 
 ## 2026-11-27 · LC-07 local materials
 
-Measured a builder-assisted baseline using Excel 16.0 and the same-shape mirrored Profile A inputs. Excel exposed 23 physical loans and 30 catalogue rows. Last Copy accounted for all 24 loans and 32 catalogue rows. Both reviews held the orphan. Recorded and decoded an 83.48-second local demo and wrote English captions. Drafted the Devpost copy and recorded AGY's consultation. The user reports Git is initialized and requested no commits. Publication and submission are pending authorization and Kiro evidence. [Baseline](results.md) · [Submission draft](../submission.md)
+Measured a builder-assisted baseline using Excel 16.0 and the same-shape mirrored Profile A inputs. Excel exposed 23 physical loans and 30 catalogue rows. Last Copy accounted for all 24 loans and 32 catalogue rows. Both reviews held the orphan. Recorded and decoded an 83.48-second local demo and wrote English captions. Drafted the project overview and recorded AGY's consultation. The user reported that Git was initialized and requested no commits. Publication was pending authorization and Kiro evidence. [Baseline](results.md) · [Project overview](../submission.md)
 
 ## 2026-11-27 · LC-07 screen-reader and launch handoff
 
@@ -217,3 +217,13 @@ After the owner approved Vercel, Codex deployed the 11 hash-verified prebuilt as
 Codex recorded the Vercel deployment for LC-07 on frozen build `8b7b4305`. A fresh Chromium session reviewed Cedar Street from 16 to 17 to 18 accepted, opened the verification sheet, exported the release and replayed it against the originals. The downloaded receipt retains L-1020 for shelf check T-099 and has SHA-256 `10eb4fae7c7fd01f85ef4392e77c18544a42fa30c646b99595184af3f8c223aa`. The recording showed the actual replay-receipt requirements and the recorded Kiro CLI startup results. [Replay receipt spec](../../.kiro/specs/replay-receipt/requirements.md) · [Observed hooks](kiro-hooks/2026-12-03-session-start.json)
 
 The 178.00-second 1080p MP4 and its 19-cue English VTT are under the local freeze's hosted-demo output directory. The MP4 includes synthetic narration. Both streams decoded in full, representative frames were inspected, and the current Proof link check passed. No application files changed. The video remains local.
+
+## 2026-12-05 · Final narrated submission cut
+
+Codex edited the LC-07 recording of hosted build `8b7b4305`. The 2:58 final cut reuses the verified footage and adds opening and closing graphics, revised narration synthesized locally with Kokoro, leveled stereo audio, and embedded and separate English captions. It shows 18 printed matches and the L-1020 hold for T-099. The exported MP4 passed full video and audio decode and its SHA-256 is `1cd14a5f4bde66ad291235d945a6247729ba4dc8ba47227480f3e15001154318`. The final media is in the local hosted-demo final directory. No application source changed.
+
+## 2026-12-05 · Hosted verification and documentation cleanup
+
+Codex and parallel reviewers ran the LC-07 Cedar Street walkthrough against the public Vercel deployment of build `8b7b4305`. Both the reviewed example and a fresh review reached 18 matched loans, with L-1020 held for shelf check T-099. The shelf-check sheet, ZIP export, release integrity, matched replay, receipt download and Proof fingerprint passed. Clean Chromium recorded zero browser errors and zero post-load network requests.
+
+The working-tree cleanup changed Markdown only. The original local build, the post-edit rebuild and Vercel matched byte for byte across all eleven deployed files. Typecheck, all 273 tests and the current Proof checker passed.
