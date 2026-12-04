@@ -22,7 +22,7 @@ export type DiagnosticCode =
   | 'INVALID_DELETION_BYTE' | 'UNSUPPORTED_FIELD_TYPE' | 'VALUE_MALFORMED'
   | 'NULL_STATE_UNSUPPORTED' | 'MEMO_FILE_MISSING' | 'MEMO_POINTER_OUT_OF_RANGE'
   | 'MEMO_BLOCK_INVALID' | 'MEMO_TERMINATOR_ABSENT' | 'CODEPAGE_UNDECLARED'
-  | 'CODEPAGE_UNSUPPORTED';
+  | 'CODEPAGE_UNSUPPORTED' | 'MEMO_PAYLOAD_LIMITED' | 'MEMO_BLOCK_SHARED' | 'RECORD_AFTER_EOF';
 
 export interface Diagnostic {
   code: DiagnosticCode;
@@ -55,7 +55,7 @@ export interface FieldDescriptor {
 
 export type ValueState =
   | 'value' | 'blank' | 'null' | 'malformed' | 'undecoded' | 'unsupported'
-  | 'null-unsupported' | 'memo-missing' | 'memo-unverified';
+  | 'null-unsupported' | 'memo-missing' | 'memo-unverified' | 'memo-limited';
 
 export interface MemoObservation {
   block: number;

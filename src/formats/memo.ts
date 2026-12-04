@@ -12,6 +12,12 @@ export type MemoResult =
       code: 'MEMO_POINTER_OUT_OF_RANGE' | 'MEMO_BLOCK_INVALID' | 'MEMO_TERMINATOR_ABSENT';
       detail: string;
       byteStart?: number;
+    }
+  | {
+      // A structurally plausible memo that the read cap stops us from checking. Not valid, not malformed.
+      status: 'limited';
+      code: 'MEMO_PAYLOAD_LIMITED';
+      detail: string;
     };
 
 export interface MemoReader {
@@ -97,12 +103,8 @@ function openDbtMemo(
       );
     }
 
-    const availableBytes = scanLimit - byteStart;
-    const allowedPayloadBytes = Math.min(availableBytes, maxMemoBytes);
-    const searchEnd =
-      allowedPayloadBytes < availableBytes
-        ? byteStart + allowedPayloadBytes + 1
-        : scanLimit;
+    // Search at most the cap plus one terminator byte, and never past the scan limit.
+    const searchEnd = Math.min(scanLimit, byteStart + maxMemoBytes + 1);
 
     let terminatorIndex = -1;
     for (let i = byteStart; i < searchEnd; i += 1) {
@@ -113,6 +115,13 @@ function openDbtMemo(
     }
 
     if (terminatorIndex === -1) {
+      if (searchEnd < scanLimit) {
+        return {
+          status: 'limited',
+          code: 'MEMO_PAYLOAD_LIMITED',
+          detail: `DBT memo at offset ${byteStart} has no terminator within the ${maxMemoBytes}-byte read cap and ${scanLimit - searchEnd} more bytes remain unread.`,
+        };
+      }
       return {
         status: 'invalid',
         code: 'MEMO_TERMINATOR_ABSENT',
@@ -216,13 +225,6 @@ function openFptMemo(
       );
     }
 
-    if (payloadLength > maxMemoBytes) {
-      return blockInvalid(
-        `FPT block payload length ${payloadLength} at offset ${byteStart} exceeds cap ${maxMemoBytes}`,
-        byteStart,
-      );
-    }
-
     const payloadStart = byteStart + FPT_BLOCK_HEADER_BYTES;
     const remainingBytes = availableEnd - payloadStart;
     if (payloadLength > remainingBytes) {
@@ -230,6 +232,15 @@ function openFptMemo(
         `FPT block payload truncated at offset ${payloadStart}: declared ${payloadLength} bytes, available ${remainingBytes}`,
         byteStart,
       );
+    }
+
+    // The block is physically contained, so the cap is the only reason not to read it.
+    if (payloadLength > maxMemoBytes) {
+      return {
+        status: 'limited',
+        code: 'MEMO_PAYLOAD_LIMITED',
+        detail: `FPT block payload length ${payloadLength} at offset ${byteStart} exceeds the ${maxMemoBytes}-byte read cap.`,
+      };
     }
 
     return {

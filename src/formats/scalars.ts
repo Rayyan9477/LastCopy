@@ -39,8 +39,7 @@ function decodeNumeric(value: string): Scalar {
   const match = /^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:[eE]([+-]?\d+))?$/u.exec(value);
   if (!match) return { state: 'malformed' };
   const [, sign, whole = '', fraction, fractionalOnly, exponent] = match;
-  if (exponent === undefined) return { state: 'value', value };
-  const power = Number(exponent);
+  const power = exponent === undefined ? 0 : Number(exponent);
   if (!Number.isSafeInteger(power) || Math.abs(power) > 255) return { state: 'malformed' };
   const digits = whole + (fraction ?? fractionalOnly ?? '');
   const point = whole.length + power;

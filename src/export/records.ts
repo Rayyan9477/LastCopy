@@ -69,13 +69,14 @@ export function projectRecords(run: ReviewRun, journal: Journal): BusinessRecord
     else records.loans.push({ ...common, kind: 'loan', loanId: row.id ?? null, borrowerRef: row.borrower ?? null,
       issueDate: row.issueDate ?? null, returnState: row.effectiveReturnState ?? 'unknown', returnDate: row.returnDate ?? null,
       controlMember: control.has(row.key) });
-    const exception = row.disposition === 'excluded' || row.disposition === 'held' ? row.disposition
-      : issues.some(({ code }) => code === 'ROW_OVERRIDE') ? 'override' : null;
-    if (!exception) continue;
-    const chosen = issues.find(({ state, decision }) => !!decision && state === 'held') ??
-      issues.find(({ state, decision }) => !!decision && state === 'resolved');
+    const exception = row.disposition;
+    if (exception !== 'excluded' && exception !== 'held') continue;
+    const outcome = exception === 'excluded' ? 'exclude' : 'hold';
+    const chosen = issues.find(({ state, decision }) => (state === 'held' || state === 'resolved')
+      && decision?.outcomes.some((entry) => entry.key === row.key && entry.outcome === outcome));
+    const pending = issues.filter(({ state }) => state === 'open' || state === 'stale' || state === 'held');
     records.exceptions.push({ kind: 'row', key: row.key, disposition: exception, codes: [...new Set(issues.map(({ code }) => code))],
-      reason: chosen?.decision?.rationale ?? (issues.length ? issues.map(({ description }) => description).join(' ') : 'Outside the case scope.'),
+      reason: chosen?.decision?.rationale ?? (pending.length ? pending.map(({ description }) => description).join(' ') : 'Outside the case scope.'),
       nextAction: chosen?.decision?.nextAction ?? null, affectedConclusion: row.role === 'loans' ? 'Loan register' : 'Catalogue',
       locators, decisionRefs });
   }

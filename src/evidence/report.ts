@@ -1,7 +1,7 @@
-import { getDocument, version } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { AbortException, getDocument, PasswordException, version } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import type { ControlProposal, ReportScope, PositionedTextLine } from './control-lines.ts';
-import { groupPageText } from './pdf-text.ts';
+import { groupPageText, readableTextItems, unplacedPagesNotice, unproposedTextNotice } from './pdf-text.ts';
 import { parseControlProposals } from './proposals.ts';
 import { identifyScan } from './scan.ts';
 
@@ -50,7 +50,7 @@ async function boundedPageText(page: PDFPageProxy, budget: { items: number; char
       for (const item of items) accumulated.push(item);
     }
   } finally {
-    void reader.cancel().catch(() => {});
+    void reader.cancel(new AbortException('Report text extraction stopped.')).catch(() => {});
     reader.releaseLock();
   }
 }
@@ -96,29 +96,46 @@ export async function readReport(file: File, signal?: AbortSignal): Promise<Loca
     if (document.numPages > maxPages) throw new Error('This report exceeds 60 pages. Attach the relevant excerpt.');
     const lines: PositionedTextLine[] = [];
     let notice: string | undefined;
+    const unplaced: number[] = [];
+    const readablePages: number[] = [];
     const budget = { items: 0, characters: 0 };
     for (let pageNo = 1; pageNo <= document.numPages; pageNo += 1) {
       signal?.throwIfAborted();
-      const page = await document.getPage(pageNo);
+      let page: PDFPageProxy | undefined;
       try {
+        page = await document.getPage(pageNo);
         const items = await boundedPageText(page, budget, signal);
         if (!items) {
           lines.length = 0;
           notice = 'The text layer exceeds the extraction limit. Select page regions and key the control lines.';
           break;
         }
-        lines.push(...groupPageText(items, page.getViewport({ scale: 1 }), pageNo));
+        const display = page.getViewport({ scale: 1 });
+        // Group in the page's unrotated frame, then map each box to the displayed (rotated) frame.
+        const rotated = ((page.rotate % 360) + 360) % 360 !== 0;
+        const placed = groupPageText(items, display, pageNo, rotated ? page.getViewport({ scale: 1, rotation: 0 }) : undefined);
+        const readableCount = readableTextItems(items);
+        if (readableCount > 0) readablePages.push(pageNo);
+        if (placed.length === 0 && readableCount > 0) unplaced.push(pageNo);
+        lines.push(...placed);
       } catch {
         signal?.throwIfAborted();
         notice = 'Part of the text layer could not be read. Inspect the pages and key any missing evidence.';
       } finally {
-        page.cleanup();
+        page?.cleanup();
       }
     }
     const { scope, proposals } = parseControlProposals(lines, sourceSha256);
+    if (!notice && unplaced.length > 0) notice = unplacedPagesNotice(unplaced);
+    else if (!notice && readablePages.length > 0 && scope === null && proposals.length === 0) {
+      notice = unproposedTextNotice(readablePages);
+    }
     return { kind: 'pdf', document, destroy, name: file.name, sourceSha256, pageCount: document.numPages, scope, proposals, notice };
   } catch (error) {
     await destroy().catch(() => {});
+    if (!signal?.aborted && (error instanceof PasswordException || (error instanceof Error && error.name === 'PasswordException'))) {
+      throw new Error('This PDF is password-protected. Remove the password or attach a scan.');
+    }
     throw error;
   }
 }

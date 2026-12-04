@@ -2,7 +2,9 @@ import type { Journal } from '../domain/review-types.ts';
 import type { ReleaseBasis } from '../persistence/case-basis.ts';
 import { readJournal } from '../persistence/journal.ts';
 import { isEnum, isObject, requireValue } from '../persistence/validation.ts';
-import { jsonlBytes, readJsonl, wireJson } from './jsonl.ts';
+import { jsonlBytes, readJsonl } from './jsonl.ts';
+
+import { sameBytes } from './zip.ts';
 
 type Event = { kind: 'decision' | 'policy' | 'evidence' | 'pairing'; value: Record<string, unknown> };
 
@@ -24,7 +26,7 @@ export async function readDecisionRecords(basis: ReleaseBasis, bytes: Uint8Array
     evidence: entries.filter(({ kind }) => kind === 'evidence').map(({ value }) => value),
     policies: entries.filter(({ kind }) => kind === 'policy').map(({ value }) => value),
   });
-  requireValue(wireJson(entries) === wireJson(decisionRecords(basis, journal)), 'decisions.jsonl differs from the canonical event order or recorded pairing.');
+  requireValue(sameBytes(bytes, encodeDecisionRecords(basis, journal)), 'decisions.jsonl differs from the canonical events or recorded pairing.');
   return journal;
 }
 

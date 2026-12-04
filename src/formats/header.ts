@@ -53,7 +53,12 @@ export function inspectHeader(bytes: Uint8Array): HeaderInspection {
   }
   if (profileId === null) return base;
 
-  const terminator = header.headerLength - 1 - (visual ? backlinkBytes : 0);
+  const standardTerminator = header.headerLength - 1 - (visual ? backlinkBytes : 0);
+  const aligned = (at: number) => at >= fixedHeaderBytes && (at - fixedHeaderBytes) % descriptorBytes === 0;
+  // Profile A only: one NUL after an aligned 0x0D terminator is accepted as header padding.
+  const padded = !visual && header.headerLength <= bytes.length && aligned(header.headerLength - 2)
+    && bytes[header.headerLength - 2] === 0x0d && bytes[header.headerLength - 1] === 0x00;
+  const terminator = padded ? header.headerLength - 2 : standardTerminator;
   if (
     header.headerLength > bytes.length || terminator < fixedHeaderBytes
     || (terminator - fixedHeaderBytes) % descriptorBytes !== 0 || bytes[terminator] !== 0x0d

@@ -1,9 +1,9 @@
+import { validateDecisionRecordFields, validateEvidenceRecordFields, validatePolicyRecordFields } from '../domain/decision-validation.ts';
 import { decisionHead } from '../domain/decision-dependencies.ts';
 import { digest, sha256 } from '../domain/digests.ts';
 import type { Journal } from '../domain/review-types.ts';
 import type { ReleaseBasis } from './case-basis.ts';
 import { hasFields, hasText, isEnum, isHash, isObject, requireValue, rowKey, textBytes } from './validation.ts';
-import { validDate } from '../evidence/control-lines.ts';
 
 export const outcomes = ['accept-open', 'accept-historical', 'exclude', 'hold'] as const;
 export const issueCodes = ['DUPLICATE_LOAN_ID', 'ITEM_ALIAS', 'ORPHAN_LOAN', 'DELETED_ROW', 'DATE_IMPLAUSIBLE',
@@ -29,20 +29,15 @@ export async function readJournal(value: unknown): Promise<Journal> {
   const latest = new Map<string, string>();
   const journal = value as unknown as Journal;
   for (const item of value.evidence as unknown[]) {
-    requireValue(isObject(item) && isHash(item.id) && hasFields(item, ['subject', 'checkedOn', 'actor', 'note'])
-      && validDate(item.checkedOn) && item.independence === 'system-independent'
-      && (item.kind === 'shelf-check' ? isEnum(item.result, ['present', 'absent'])
-        : item.kind === 'borrower-confirmation' && isEnum(item.result, ['confirmed-out', 'confirmed-returned'])
-          && (item.confirmedItem === undefined || hasText(item.confirmedItem))
-          && (item.confirmedIssueDate === undefined || (hasText(item.confirmedIssueDate) && validDate(item.confirmedIssueDate)))),
-      'Invalid independent evidence record.');
+    requireValue(isObject(item) && isHash(item.id), 'Invalid independent evidence record.');
+    validateEvidenceRecordFields(item);
     const { id, ...payload } = item;
     requireValue(!ids.has(id) && await digest(payload) === id, 'An evidence record has a mismatched or duplicate ID.');
     ids.add(id);
   }
   for (const item of value.policies as unknown[]) {
-    requireValue(isObject(item) && isHash(item.id) && !ids.has(item.id) && item.kind === 'exclude-unreferenced-deleted'
-      && hasFields(item, ['actor', 'rationale']), 'Invalid exclusion policy record.');
+    requireValue(isObject(item) && isHash(item.id) && !ids.has(item.id), 'Invalid exclusion policy record.');
+    validatePolicyRecordFields(item);
     ids.add(item.id);
   }
   for (const item of value.decisions as unknown[]) {
@@ -54,6 +49,17 @@ export async function readJournal(value: unknown): Promise<Journal> {
         && isEnum(outcome.outcome, outcomes) && (outcome.item === undefined || hasText(outcome.item))
         && (outcome.closedByEvidence === undefined || outcome.closedByEvidence === true))
       && (item.nextAction === undefined || hasText(item.nextAction)), 'Invalid decision event.');
+    requireValue(item.code !== 'DUPLICATE_LOAN_ID' || (item.outcomes as { outcome: string }[])
+      .filter(({ outcome }) => outcome === 'accept-open' || outcome === 'accept-historical').length <= 1,
+    'A duplicate loan ID decision accepts more than one physical row.');
+    const decision = item as unknown as Journal['decisions'][number];
+    requireValue(decision.role === 'report' ? decision.outcomes.length === 0
+      : decision.outcomes.length > 0 && new Set(decision.outcomes.map(({ key }) => key)).size === decision.outcomes.length,
+    'A source decision must specify one outcome per physical row.');
+    const citesEvidence = decision.citations.some(({ kind }) => kind === 'evidence');
+    requireValue((decision.role !== 'report' && !decision.outcomes.some(({ closedByEvidence }) => closedByEvidence))
+      || citesEvidence, 'A closure or comparison explanation requires independent evidence.');
+    validateDecisionRecordFields(decision);
     const { id, ...payload } = item;
     requireValue(item.supersedes === latest.get(item.issueKey) && await digest([item.code, item.role, item.subject]) === item.issueKey,
       'Decision history has an invalid supersession chain.');

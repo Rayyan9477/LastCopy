@@ -13,7 +13,7 @@ import type { ReleaseFiles } from './zip.ts';
 
 export interface ReleaseArtifact { manifest: Manifest; files: ReleaseFiles; releaseId: string }
 
-export async function makeRelease(doc: CaseDocument, run: ReviewRun): Promise<ReleaseArtifact> {
+export async function makeRelease(doc: Pick<CaseDocument, 'basis' | 'journal' | 'decisionSetDigest'>, run: ReviewRun): Promise<ReleaseArtifact> {
   requireValue(doc.basis.basisDigest === run.basisDigest && doc.decisionSetDigest === run.decisionSetDigest,
     'Finish calculating the current case revision before releasing it.');
   const { basis, journal } = doc;
@@ -34,7 +34,7 @@ export async function makeRelease(doc: CaseDocument, run: ReviewRun): Promise<Re
   const files: OutputFiles = {
     'basis.json': jsonBytes(basis), 'catalogue.jsonl': jsonlBytes(records.catalogue), 'loans.jsonl': jsonlBytes(records.loans),
     'exceptions.jsonl': jsonlBytes(records.exceptions), 'decisions.jsonl': encodeDecisionRecords(basis, journal),
-    'review.csv': reviewCsv(records), ...printOutputs(manifest, records, run.sample, journal),
+    'review.csv': reviewCsv(records), ...printOutputs(manifest, records, run, basis, journal),
   };
   manifest.outputs = await Promise.all(outputs.map(async (path) => ({ path, sha256: await sha256(files[path]), bytes: files[path].length })));
   const manifestBytes = jsonBytes(manifest);

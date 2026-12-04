@@ -11,6 +11,7 @@ export const maxInputBytes = 100 * 1024 * 1024;
 export const maxTableRows = 100_000;
 export const maxFieldObservations = 350_000;
 const maxMemoPayload = 64 * 1024;
+const dbtPointerBytes = 10;
 
 function positiveLimit(value: number | undefined, fallback: number): number {
   const limit = value ?? fallback;
@@ -93,6 +94,17 @@ export function adaptDbf(input: AdapterInput): AdapterResult {
     diagnose('TRUNCATED_RECORD', bytes.length - coverage.unreadTailBytes, coverage.unreadTailBytes, undefined, coverage.truncatedOrdinal);
   }
   if (coverage.eofMarker === 'absent') diagnose('EOF_MARKER_ABSENT', bytes.length, 0);
+  if (coverage.eofMarker === 'present' && coverage.unreadTailBytes >= header.recordLength) {
+    const tail = bytes.subarray(bytes.length - coverage.unreadTailBytes);
+    if (!tail.every((byte) => byte === 0 || byte === 0x1a)) {
+      const wholeRecords = Math.floor(coverage.unreadTailBytes / header.recordLength);
+      diagnose(
+        'RECORD_AFTER_EOF', bytes.length - coverage.unreadTailBytes, coverage.unreadTailBytes,
+        `${coverage.unreadTailBytes} unread bytes follow the end-of-file marker: ${wholeRecords} whole record width${wholeRecords === 1 ? '' : 's'} and ${coverage.unreadTailBytes % header.recordLength} remaining bytes. They are not read as rows.`,
+        coverage.observedRows + 1,
+      );
+    }
+  }
   for (const field of fields) {
     if (!field.supported) {
       diagnose('UNSUPPORTED_FIELD_TYPE', field.descriptorStart + 11, 1, `Unsupported ${field.type} field layout.`, undefined, field.name);
@@ -100,9 +112,6 @@ export function adaptDbf(input: AdapterInput): AdapterResult {
   }
 
   const codePage = declaredCodePage(header.codePageMark);
-  if (header.codePageMark !== 0 && !codePage) {
-    diagnose('CODEPAGE_UNSUPPORTED', 29, 1, `No decoder is configured for mark 0x${header.codePageMark.toString(16)}.`);
-  }
 
   const kind: MemoKind = profileId === 'A-dbase3' ? 'dbt' : 'fpt';
   const memoRole: MemoRole = role === 'catalogue' ? 'catalogue-memo' : 'loans-memo';
@@ -124,8 +133,8 @@ export function adaptDbf(input: AdapterInput): AdapterResult {
 
   const nullFlags = fields.some((field) => /[VQW]/u.test(field.type)) ? undefined
     : fields.find((field) => field.system && field.type === '0' && field.name.toUpperCase() === '_NULLFLAGS');
-  let undeclaredHighBit = false;
-  const memoCache = new Map<number, MemoResult>();
+  let unconfirmedHighBit = false;
+  const memoCache = new Map<number, { content: MemoResult; firstOrdinal: number }>();
 
   function readField(field: FieldDescriptor, rowStart: number, ordinal: number): FieldObservation {
     const start = rowStart + field.offset;
@@ -147,6 +156,10 @@ export function adaptDbf(input: AdapterInput): AdapterResult {
       }
     }
     if (field.type === 'M') {
+      // A dBASE III pointer that is entirely NUL (exact supported width) is an absent memo, like a space-filled one.
+      if (kind === 'dbt' && rawBytes.length === dbtPointerBytes && rawBytes.every((byte) => byte === 0)) {
+        return { ...location, state: 'blank' };
+      }
       const block = pointerValue(rawBytes, kind);
       if (block === undefined) {
         if (result.memo && result.memo.pairing !== 'missing') result.memo.pairing = 'inconsistent';
@@ -157,16 +170,26 @@ export function adaptDbf(input: AdapterInput): AdapterResult {
       if (!reader || reader.headerFault) {
         return { ...location, state: 'malformed', diagnosticCodes: ['MEMO_BLOCK_INVALID'] };
       }
-      let content = memoCache.get(block);
-      if (!content) {
-        content = reader.read(block);
-        memoCache.set(block, content);
+      let cached = memoCache.get(block);
+      if (!cached) {
+        cached = { content: reader.read(block), firstOrdinal: ordinal };
+        memoCache.set(block, cached);
+      }
+      const { content, firstOrdinal } = cached;
+      if (content.status === 'limited') {
+        // Not corrupt: the read cap stopped the check. Keep the raw pointer, retain no payload, locator or citation.
+        diagnose(content.code, start, field.length, content.detail, ordinal, field.name);
+        return { ...location, state: 'memo-limited', diagnosticCodes: [content.code] };
       }
       if (content.status === 'invalid') {
         result.memo!.pairing = 'inconsistent';
         return invalid(content.code, content.detail);
       }
-      if (header.codePageMark === 0 && content.bytes.some((byte) => byte >= 0x80)) undeclaredHighBit = true;
+      if (firstOrdinal !== ordinal) {
+        diagnose('MEMO_BLOCK_SHARED', start, field.length,
+          'This memo block is also referenced by physical row ' + firstOrdinal + '.', ordinal, field.name);
+      }
+      if (!codePage && content.bytes.some((byte) => byte >= 0x80)) unconfirmedHighBit = true;
       return {
         ...location, state: 'memo-unverified',
         memo: {
@@ -178,7 +201,7 @@ export function adaptDbf(input: AdapterInput): AdapterResult {
         },
       };
     }
-    if (field.type === 'C' && header.codePageMark === 0 && rawBytes.some((byte) => byte >= 0x80)) undeclaredHighBit = true;
+    if (field.type === 'C' && !codePage && rawBytes.some((byte) => byte >= 0x80)) unconfirmedHighBit = true;
     const scalar = decodeScalar(field, rawBytes);
     return scalar.state === 'malformed' ? invalid('VALUE_MALFORMED') : { ...location, ...scalar };
   }
@@ -195,6 +218,11 @@ export function adaptDbf(input: AdapterInput): AdapterResult {
       fields: fields.map((field) => readField(field, start, ordinal)),
     });
   }
-  if (undeclaredHighBit) diagnose('CODEPAGE_UNDECLARED', 29, 1);
+  if (!codePage && header.codePageMark !== 0) {
+    const risk = unconfirmedHighBit ? ' Choose a code page before interpreting the high-bit text.' : '';
+    diagnose('CODEPAGE_UNSUPPORTED', 29, 1, `No decoder is configured for mark 0x${header.codePageMark.toString(16)}.` + risk);
+  } else if (unconfirmedHighBit) {
+    diagnose('CODEPAGE_UNDECLARED', 29, 1, 'The header declares no code page. Choose a code page in field mapping before interpreting high-bit text.');
+  }
   return result;
 }

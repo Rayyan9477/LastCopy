@@ -1,6 +1,7 @@
 import { basisDigests } from '../domain/basis.ts';
 import { reviewRulesVersion } from '../domain/digests.ts';
 import { prepareComparison } from '../domain/setup.ts';
+import { validCenturyPivot } from '../domain/mapping.ts';
 import type { PreparedCase } from '../domain/setup.ts';
 import type { BuildIdentity } from '../domain/build.ts';
 import { validDate, validRegion } from '../evidence/control-lines.ts';
@@ -22,7 +23,8 @@ export interface ReleaseBasis extends Awaited<ReturnType<typeof basisDigests>> {
 
 export function validLocator(value: unknown): value is Locator {
   return isObject(value) && isHash(value.sourceSha256) && isEnum(value.role, originalRoles.slice(0, 4))
-    && isObject(value.byteRange) && isInteger(value.byteRange.start) && isInteger(value.byteRange.length, 1)
+    && isObject(value.byteRange) && isInteger(value.byteRange.start)
+    && isInteger(value.byteRange.length, value.role === 'catalogue-memo' || value.role === 'loans-memo' ? 0 : 1)
     && (value.recordOrdinal === undefined || isInteger(value.recordOrdinal, 1)) && (value.field === undefined || hasText(value.field));
 }
 export function validApp(value: unknown): value is BuildIdentity {
@@ -39,7 +41,7 @@ function validatePrepared(value: unknown): PreparedCase {
       && hasText(source.mapping.codePage), 'Invalid ' + role + ' source mapping.');
     const mapping = source.mapping;
     requireValue(hasFields(mapping.fields, role === 'loans'
-      ? ['itemCode', 'branch', 'loanId', 'borrowerRef', 'issueDate', 'returnDate'] : ['itemCode', 'branch']), 'Invalid mapped columns.');
+      ? ['itemCode', 'branch', 'loanId', 'borrowerRef', 'issueDate', 'returnDate'] : ['itemCode']), 'Invalid mapped columns.');
     if (role === 'loans') {
       const convention = mapping.noRecordedReturn;
       const datePolicy = mapping.characterDatePolicy;
@@ -47,9 +49,10 @@ function validatePrepared(value: unknown): PreparedCase {
         'Invalid return convention.');
       requireValue(datePolicy === undefined || (isObject(datePolicy)
         && isEnum(datePolicy.format, ['YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY', 'DD/MM/YY', 'MM/DD/YY'])
-        && (!['DD/MM/YY', 'MM/DD/YY'].includes(datePolicy.format) || (isInteger(datePolicy.centuryPivot) && datePolicy.centuryPivot <= 99))),
+        && (!['DD/MM/YY', 'MM/DD/YY'].includes(datePolicy.format) || validCenturyPivot(datePolicy.centuryPivot))),
         'Invalid character date policy.');
     } else {
+      requireValue(mapping.fields.branch === undefined || hasText(mapping.fields.branch), 'Invalid catalogue branch column.');
       requireValue(mapping.fields.displayLabel === undefined || hasText(mapping.fields.displayLabel), 'Invalid catalogue display column.');
     }
     const memo = source.memo;
