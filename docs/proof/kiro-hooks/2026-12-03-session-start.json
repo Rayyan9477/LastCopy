@@ -1,0 +1,34 @@
+{
+  "product": "Kiro CLI",
+  "trigger": "SessionStart",
+  "config": ".kiro/hooks/last-copy-guards.json",
+  "sessionStatus": "success",
+  "hooks": [
+    {
+      "name": "fixture-inventory-check",
+      "operationId": "98354596-8c3d-4d23-a325-dcb15f225ac0",
+      "status": "completed",
+      "eventId": "5de7c4f5-8617-45e3-a4d1-cfca49a877a0",
+      "observedAt": "2026-12-03T16:00:21.434Z",
+      "parentProcess": "cmd.exe",
+      "kiroMarkerNames": [
+        "KIRO_SESSION_ID"
+      ],
+      "exitCode": 0,
+      "summary": "Answer key: 69 files, inventory sha256 7581a3a4bfcd4392d61fec951aecfeedd2ceb8d84ca5e4022cbf255ca6352f2d"
+    },
+    {
+      "name": "focused-domain-tests",
+      "operationId": "ef58d3a6-0c77-4b38-89eb-2996f6e1a7d0",
+      "status": "completed",
+      "eventId": "530e30b4-755f-4d2b-b377-afa99dec57e5",
+      "observedAt": "2026-12-03T16:00:24.988Z",
+      "parentProcess": "cmd.exe",
+      "kiroMarkerNames": [
+        "KIRO_SESSION_ID"
+      ],
+      "exitCode": 0,
+      "summary": "Tests  90 passed (90)"
+    }
+  ]
+}

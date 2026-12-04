@@ -1,0 +1,21 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "fixture-inventory-check",
+      "trigger": "SessionStart",
+      "action": {
+        "type": "command",
+        "command": "node tools/proof/kiro-check.mjs inventory"
+      }
+    },
+    {
+      "name": "focused-domain-tests",
+      "trigger": "SessionStart",
+      "action": {
+        "type": "command",
+        "command": "node tools/proof/kiro-check.mjs domain-tests"
+      }
+    }
+  ]
+}

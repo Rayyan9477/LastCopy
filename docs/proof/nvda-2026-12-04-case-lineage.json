@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-04",
+  "build": "be325b503114432413246648efd4c8988228b66ab2fc68dc4fb300b4ebc7c4d0",
+  "reader": "NVDA 2026.3.1",
+  "browser": "Google Chrome 158.0.8127.37",
+  "status": "incomplete",
+  "reason": "The Windows foreground guard timed out before NVDA started. No native keys were sent.",
+  "checkpoints": []
+}

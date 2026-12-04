@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-03",
+  "build": "851ab145061c2bb273e37a2806702015afc1b54364173aaeef93f84a712b42b9",
+  "reader": "NVDA 2026.3.1",
+  "browser": "Google Chrome 158.0.8127.37",
+  "status": "passed",
+  "checkpoints": [
+    {
+      "label": "Skip link",
+      "matched": true
+    },
+    {
+      "label": "Browse mode landmark and heading",
+      "matched": true
+    },
+    {
+      "label": "Setup heading on opening demo",
+      "matched": true
+    },
+    {
+      "label": "Mapped code-page control",
+      "matched": true
+    },
+    {
+      "label": "Case date form label",
+      "matched": true
+    },
+    {
+      "label": "Issue selection and input label",
+      "matched": true
+    },
+    {
+      "label": "Missing rationale blocks preview",
+      "matched": true
+    },
+    {
+      "label": "Alias commit count and review focus",
+      "matched": true
+    },
+    {
+      "label": "Held loan inspection",
+      "matched": true
+    },
+    {
+      "label": "Verification dialog opens",
+      "matched": true
+    },
+    {
+      "label": "Shelf-check table headers and held loan details",
+      "matched": true
+    },
+    {
+      "label": "Escape restores focus to the print control",
+      "matched": true
+    },
+    {
+      "label": "Replay announces match, hold and receipt availability",
+      "matched": true
+    },
+    {
+      "label": "Replay receipt button and sharing disclosure",
+      "matched": true
+    }
+  ],
+  "speech": [
+    {
+      "label": "Shelf-check table headers and held loan details",
+      "utterances": [
+        "Speaking [LangChangeCommand ('en_US'), 'Rows selected for verification', 'table', 'with 6 rows and 5 columns', 'caption', 'Rows selected for verification']",
+        "Speaking [LangChangeCommand ('en_US'), 'out of caption', 'row 1', 'column 1', 'Physical row / ID']",
+        "Speaking [LangChangeCommand ('en_US'), 'row 2', 'Catalogue R32 · T-099']",
+        "Speaking [LangChangeCommand ('en_US'), 'row 3', 'Loan R20 · L-1020']",
+        "Speaking [LangChangeCommand ('en_US'), 'Tool', 'column 2', 'T-099\\nTile saw 7in']",
+        "Speaking [LangChangeCommand ('en_US'), 'Borrower ref', 'column 3', 'M-0020']",
+        "Speaking [LangChangeCommand ('en_US'), 'Selection and check', 'column 4', 'Held row\\nShelf check T-099.']"
+      ]
+    },
+    {
+      "label": "Replay announces match, hold and receipt availability",
+      "utterances": [
+        "Speaking [LangChangeCommand ('en_US'), 'Integrity passed. ']",
+        "Speaking [LangChangeCommand ('en_US'), 'section', 'Check integrity', 'button']",
+        "Speaking [LangChangeCommand ('en_US'), '✓ Integrity passed', 'heading', 'level 2']",
+        "Speaking [LangChangeCommand ('en_US'), 'section', 'Use Cedar Street originals', 'button']",
+        "Speaking [LangChangeCommand ('en_US'), 'Replay matched. L-1020 held. Replay receipt available. ']",
+        "Speaking [LangChangeCommand ('en_US'), 'Replay result', 'region', '✓ Replay matched', 'heading', 'level 3']"
+      ]
+    },
+    {
+      "label": "Replay receipt button and sharing disclosure",
+      "utterances": [
+        "Speaking [LangChangeCommand ('en_US'), 'Download replay receipt', 'button', 'Unsigned evidence of a matched replay. Migration decisions are recorded in the reviewed release. This JSON includes reviewer-entered next actions. Review those actions before sharing.']"
+      ]
+    }
+  ],
+  "networkRequestsAfterLoad": 0,
+  "browserErrors": 0,
+  "nativeReceipt": {
+    "name": "801be39e939605f3b9ab2f3cb8a96d5b036f680bfba367f61cfcaf5af1256af9.lastcopy-replay-receipt.json",
+    "sha256": "b473530fae7b6b7b7617c17fa4bf2fe00e69eac2ce92924e25718aa9bc496026",
+    "method": "native Enter"
+  },
+  "retainedHold": {
+    "key": "loans:20",
+    "loanId": "L-1020",
+    "nextAction": "Shelf check T-099."
+  }
+}

@@ -1,10 +1,10 @@
 {
-  "build": "9ae53df8325c1a65125e81ac18c51c65dea48f1c0616d396fe3b67a0712d0d29",
-  "date": "2026-11-27",
+  "build": "8b7b43054aaeced8d59877de3b3d4ba9d769da7c5997404c3f96daf660d76d5d",
+  "date": "2026-12-05",
   "fixtures": {
     "files": 69,
     "reproduced": 70,
-    "tests": 91,
+    "tests": 273,
     "profiles": [
       "dBASE III / DBT",
       "Visual FoxPro / FPT"
@@ -61,21 +61,23 @@
       "engine": "Chromium",
       "version": "159.0.8154.6",
       "replayed": 2,
-      "businessDigest": "b0cce49eeeaf4d3fedcb2e0049232d5f942fcfe47e6df4f378d7352f1754ec0c",
+      "businessDigest": "e49a6cb7e7d2f3f81d3c0997690b4a9c72ff3b67a9edae415478b9ecd6d8a342",
       "requests": 0,
       "held": [
         "L-1020"
-      ]
+      ],
+      "receiptSha256": "8f674dd75dcabc52b39a1290558263a63506334ef1c4a325dc6ebc549278fd19"
     },
     {
       "engine": "Firefox",
       "version": "159.0",
       "replayed": 2,
-      "businessDigest": "b0cce49eeeaf4d3fedcb2e0049232d5f942fcfe47e6df4f378d7352f1754ec0c",
+      "businessDigest": "e49a6cb7e7d2f3f81d3c0997690b4a9c72ff3b67a9edae415478b9ecd6d8a342",
       "requests": 0,
       "held": [
         "L-1020"
-      ]
+      ],
+      "receiptSha256": "8f674dd75dcabc52b39a1290558263a63506334ef1c4a325dc6ebc549278fd19"
     }
   ],
   "access": {

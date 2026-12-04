@@ -1,0 +1,13 @@
+# Operator recovery and release verification
+
+Measured December 4, 2026 on build `296571bfa4ef68d2d6d77cf93af188f001ca51ff03e25ecd10f225ab1e4998ec`.
+
+- A precautionary hold or exclusion can return to its source-derived disposition with a new rationale. The resolved override remains in the journal. A new source issue still needs its own disposition. The operator cannot cite an unconfirmed memo, and invalid decision actor, rationale, action and time fields are rejected at authoring and read.
+- A catalogue without a mapped branch can enter review without a false unknown value on every row. A mapped blank branch remains visible unless the independent deletion issue covers it. High-bit text decoded with a different code page enters the sample for review.
+- Report text extraction can stop at its budget and dispose of the PDF task. The adapter recognizes NUL and repeated end-marker padding. The PDF grouping test covers split runs four points apart at a ten-point text height.
+- Standalone integrity checks typed issue coverage, stale dependency fields, corroboration and held actions in both print layouts. It rejected the reviewed stale issue, missing issue, changed corroboration and removed sheet-row variants. The revised verifier accepted all 21 ZIPs accepted by the preceding verifier in the recorded compatibility sweep. Full replay compares the exact originals and regenerated outputs.
+- Typecheck and **230 tests** passed. The approved 69-file answer key verified and all 70 binary inputs reproduced. The workspace and isolated builds matched across all 11 static files.
+- Windows Chromium 159.0.8154.6 and WSL Firefox 159.0 both saved, reopened and replayed DBT and FPT profiles. The fresh review moved from **16 to 18 accepted, with L-1020 held for Shelf check T-099**. Browser receipts matched byte for byte per profile, with no network requests after load. DBT SHA-256 `a45b8a74d84ef58425854b46d7b80edc5b2cd40e0a05341b292c67790df7e421`. FPT SHA-256 `f2cfa5ab78a864b008ed2df420f8d0b9b7f8a0ccf3a849631e9bfa616e5fc87e`.
+- Both browsers passed the six setup and save focus checks and the 390 px reviewed case. Chromium passed five Verify and Open focus transitions, the keyboard journey, 200% reflow and 12 axe scans with zero serious or critical findings. NVDA and Chrome matched all 14 speech checkpoints and the native receipt download retained L-1020. [Accessibility record](../accessibility.md)
+
+Kiro CLI authored the catalogue branch and decoder changes and their tests. Codex implemented the other fixes and ran the regression and production checks. AGY CLI consulted on the operator workflows and reviewed the domain and verification changes. [Kiro record](../kiro.md) · [Measured proof](../measured.json)

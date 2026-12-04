@@ -1,6 +1,6 @@
 # Last Copy implementation plan
 
-For Kiro, Codex CLI and AGY CLI. Follow [AGENTS.md](AGENTS.md). Each task starts from its Kiro spec, is built test-first against the answer key in [FIXTURES.md](FIXTURES.md), and is done when every pass/fail check in its brief is met, logged and reviewed at its gate.
+This is the original milestone plan. Follow [AGENTS.md](AGENTS.md) for current execution. The early milestones proceeded with Codex and AGY while Kiro was deferred. Kiro CLI work began on December 1 with the replay receipt. The [build log](docs/proof/build-log.md) and [Kiro record](docs/proof/kiro.md) distinguish observed work from planned gates.
 
 **Goal:** a complete local migration and review workbench for a retired tool-lending archive, delivering LC-R01 to LC-R11 ([PRODUCT.md](PRODUCT.md)).
 
@@ -8,20 +8,20 @@ For Kiro, Codex CLI and AGY CLI. Follow [AGENTS.md](AGENTS.md). Each task starts
 
 **Stack:** TypeScript, React, Vite, Web Worker, IndexedDB autosave, Vitest, Playwright and the current Node LTS (pinned in `.nvmrc`). Fixture tooling uses Python 3.12+ in a virtual environment with `dbf` and `dbfread`. PDF.js 4.2.67 or later, a zip library and any parser dependency are pinned in LC-01 or LC-05 on evidence.
 
-## Kiro floor
+## Original Kiro targets and observed status
 
-Kiro use is a contest requirement (Stage One pass/fail, and 20% of the score under Technological Implementation). Every task meets this floor, and gate reviews check it.
+Kiro use is a contest requirement. The table preserves the original goals and records where actual execution differed.
 
-| ID | Floor | Evidence |
+| ID | Original target | Observed status |
 |---|---|---|
-| K1 | Steering foundation files (`product.md`, `tech.md`, `structure.md`) generated in Kiro during LC-01; scoped steering for `src/formats/**` and `fixtures/**`. Kiro also loads AGENTS.md automatically. | `.kiro/steering/`, commit history |
-| K2 | Each task LC-01 to LC-06 has a Kiro spec in `.kiro/specs/<task>/` (`requirements.md` in EARS citing LC-R IDs, `design.md`, `tasks.md`), committed before that task's code | Git order |
-| K3 | Kiro IDE property-based tests generated and run for the LC-02 accounting property, LC-04 decision validity and the LC-05 export round trip; every counterexample recorded | `docs/proof/kiro.md`, test files |
-| K4 | Hooks in `.kiro/hooks/`: golden tests on save under `src/formats/**`, and an answer-key guard that blocks agent edits to answer-key files. Each observed firing at least once. | Build-log entries |
-| K5 | Kiro executes every task of at least one full spec end to end (recommended: the Profile A adapter in LC-02), alongside the K3 tasks | Build-log entries, commit trailers |
-| K6 | `docs/proof/kiro.md` gives the true tool split, the surfaces and features actually used, and links to evidence | Gate review |
+| K1 | Foundation and fixture steering during LC-01 | Kiro CLI added [project steering](.kiro/steering) on December 2. |
+| K2 | Kiro specs before each LC-01 through LC-06 implementation | Early milestones used Codex and AGY. Kiro wrote the `replay-receipt`, `judge-evidence`, `release-hardening`, `legacy-intake`, and `archive-boundary-followup` specs before their source edits. It wrote `review-round-3` after drafting the December 4 source and tests. Kiro then wrote `review-round-4` before the Q1 tests and verifier fix. The follow-up implemented memo override recovery, catalogue scope disclosure, memo code-page sampling and shared journal validation. |
+| K3 | Kiro IDE property tests for adapter coverage, decision validity and export round trips | The current review uses the installed CLI and repository fast-check tests. The IDE target is historical. |
+| K4 | Fixture and focused test hooks | The fixture inventory and focused domain test hooks completed in a December 3 Kiro CLI session. [Observed startup record](docs/proof/kiro-hooks/2026-12-03-session-start.json) |
+| K5 | Kiro implements one complete spec | Kiro CLI implemented the replay receipt, with independent verification by Codex and review by AGY. |
+| K6 | Evidence records tool roles and observed runs | [Kiro evidence](docs/proof/kiro.md) |
 
-Hook trigger names and matcher syntax follow the current [Kiro hooks documentation](https://kiro.dev/docs/hooks/) (`.kiro/hooks/*.json`); LC-01 confirms them in the installed version.
+The workspace hook definitions follow the [Kiro CLI hooks documentation](https://kiro.dev/docs/cli/hooks/). The remaining milestone schedules and gate language below are historical plans.
 
 ## Global constraints
 
@@ -43,7 +43,7 @@ Hook trigger names and matcher syntax follow the current [Kiro hooks documentati
 | DC1 demo checkpoint | Dec 1 | Headless Cedar Street replay plus a clickable review screen | User |
 | M4 = LC-05 | Dec 1-2 | Codex | AGY |
 | M5 = LC-06 | Dec 2-3 | AGY (UI) and Kiro (PBT runs, write-up evidence) | Codex or Claude |
-| M6 = LC-07 | Dec 3-4 | User and Codex; freeze Dec 4 12:00, submit by 20:00 | AGY consultation and Claude gate review |
+| M6 = LC-07 | Dec 3-4 | User and Codex, with local verification of the round-four release fix | AGY consultation and Claude gate review |
 
 The builder assignments are D2 suggestions; the user may reassign. The hard limit is Dec 5 03:00 PKT.
 

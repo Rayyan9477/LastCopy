@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:02.468 --> 00:00:09.769
+Cedar Street can migrate 18 matched loans. The held loan still needs a shelf check for T-099.
+
+00:00:10.252 --> 00:00:15.463
+The workbench reads the DBF tables and companion memos locally. Mapped values retain byte offsets.
+
+00:00:16.540 --> 00:00:21.747
+The printed report independently supplies 18 loan lines and a control total.
+
+00:00:21.986 --> 00:00:27.194
+Before review, 16 loans are accepted and two printed rows are waiting for decisions.
+
+00:00:27.863 --> 00:00:33.066
+Inspect L-1017 at its original bytes. The printed line and live catalogue identify the T-007 alias.
+
+00:00:34.118 --> 00:00:39.328
+The alias decision raises the accepted count to 17.
+
+00:00:44.703 --> 00:00:52.507
+All 18 printed loans match. L-1020 remains held. The operator’s next action is a shelf check for T-099.
+
+00:00:52.729 --> 00:00:59.336
+The verification sheet lists the unresolved loan, its tool and a reproducible sample.
+
+00:01:00.181 --> 00:01:06.684
+The release bundles typed records, exceptions, print sheets and a hash manifest.
+
+00:01:07.740 --> 00:01:15.346
+Replay matches the original files and the business digest. The downloaded JSON receipt records L-1020 and its shelf check.
+
+00:01:15.583 --> 00:01:21.087
+The Proof page ties the fixture checks and measured browser runs to this build.
+
+00:01:21.307 --> 00:01:29.110
+In a separate test, the total is still 18. Comparing rows catches one omitted loan and one extra deleted loan.

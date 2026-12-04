@@ -1,0 +1,43 @@
+WEBVTT
+
+00:00:02.692 --> 00:00:11.197
+A volunteer custodian has a retired lending archive and one printed report. Which loans can move into the new register?
+
+00:00:11.210 --> 00:00:18.522
+Cedar Street can migrate 18 matched loans. The held loan still needs a shelf check for T-099.
+
+00:00:18.992 --> 00:00:24.201
+The workbench reads the DBF tables and companion memos locally. Mapped values retain byte offsets.
+
+00:00:25.285 --> 00:00:30.490
+The printed report independently supplies 18 loan lines and a control total.
+
+00:00:30.717 --> 00:00:35.925
+Before review, 16 loans are accepted and two printed rows are waiting for decisions.
+
+00:00:36.564 --> 00:00:41.771
+Inspect L-1017 at its original bytes. The printed line and live catalogue identify the T-007 alias.
+
+00:00:42.836 --> 00:00:48.042
+The alias decision raises the accepted count to 17.
+
+00:00:53.384 --> 00:01:02.698
+All 18 printed loans match. The report omits L-1020 and its tool record is marked deleted. The next action is a shelf check for T-099.
+
+00:01:02.948 --> 00:01:09.557
+The verification sheet lists the unresolved loan, its tool and a reproducible sample.
+
+00:01:10.429 --> 00:01:16.944
+The release bundles typed records, exceptions, print sheets and a hash manifest.
+
+00:01:18.038 --> 00:01:25.639
+Replay matches the original files and the business digest. The downloaded JSON receipt records L-1020 and its shelf check.
+
+00:01:25.866 --> 00:01:31.378
+The Proof page ties the fixture checks and measured browser runs to this build.
+
+00:01:31.613 --> 00:01:39.417
+In a separate test, the total is still 18. Comparing rows catches one omitted loan and one extra deleted loan.
+
+00:01:39.423 --> 00:01:47.237
+Kiro CLI wrote the replay receipt spec and implementation. The project includes that spec and the regression evidence.
